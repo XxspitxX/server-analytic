@@ -1,0 +1,11 @@
+################################################################
+# MalwareBazaar full malware samples dump (CSV)                #
+# Last updated: 2026-11-22 03:00:00 UTC                        #
+################################################################
+# "first_seen_utc","sha256_hash","md5_hash","sha1_hash","reporter","file_name","file_type_guess","mime_type","signature","clamav","vtpercent","imphash","ssdeep","tlsh","tags"
+"2026-11-21 10:00:00","1111111111111111111111111111111111111111111111111111111111111111","x","x","r","a.elf","elf","application/x-executable","XMRig","n/a","n/a","n/a","n/a","n/a","miner,elf"
+"2026-11-21 10:01:00","2222222222222222222222222222222222222222222222222222222222222222","x","x","r","b.elf","elf","application/x-executable","Mirai","n/a","n/a","n/a","n/a","n/a","mirai"
+"2026-11-21 10:02:00","3333333333333333333333333333333333333333333333333333333333333333","x","x","r","c.exe","exe","application/x-dosexec","n/a","n/a","n/a","n/a","n/a","n/a",""
+"2026-11-21 10:03:00","4444444444444444444444444444444444444444444444444444444444444444","x","x","r","d.elf","elf","application/x-executable","NewCoinThing","n/a","n/a","n/a","n/a","n/a","miner,coin"
+"2026-11-21 10:04:00","5555555555555555555555555555555555555555555555555555555555555555","x","x","r","e.exe","exe","application/x-dosexec","SomeGrabber","n/a","n/a","n/a","n/a","n/a","stealer"
+"2026-11-21 10:05:00","1111111111111111111111111111111111111111111111111111111111111111","x","x","r","a.elf","elf","application/x-executable","xmrig","n/a","n/a","n/a","n/a","n/a","miner"

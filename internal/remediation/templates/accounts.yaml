@@ -1,0 +1,157 @@
+- rule_id: SA-ACCT-LNX-001
+  applies_to: [linux]
+  risk: "La cuenta {{.Account}} tiene UID 0: tiene los mismos privilegios que root. Es una técnica clásica de puerta trasera."
+  verification:
+    description: "Solo root debe tener UID 0."
+    command: "awk -F: '$3==0{print $1}' /etc/passwd"
+  variants:
+    linux:
+      steps:
+        - description: "Confirmar si la cuenta es legítima (quién la creó y cuándo)."
+          command: "sudo grep -n '^{{.Account}}:' /etc/passwd /etc/shadow; sudo lastlog -u {{.Account}}"
+          requires_admin: true
+        - description: "Si no es legítima: bloquearla de inmediato y tratar el equipo como comprometido."
+          command: "sudo usermod -L -s /usr/sbin/nologin {{.Account}}"
+          requires_admin: true
+        - description: "Eliminarla tras recolectar evidencia (o asignarle un UID no privilegiado si es una cuenta de servicio legítima)."
+          command: "sudo userdel {{.Account}}"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Bloquee o elimine la cuenta {{.Account}} con UID 0."
+- rule_id: SA-ACCT-LNX-002
+  applies_to: [linux]
+  risk: "La cuenta {{.Account}} no tiene contraseña: cualquiera puede iniciar sesión con ella si el servicio lo permite."
+  verification:
+    description: "La cuenta debe tener contraseña o estar bloqueada."
+    command: "sudo passwd -S {{.Account}}"
+  variants:
+    linux:
+      steps:
+        - description: "Bloquear la cuenta hasta asignarle una contraseña fuerte."
+          command: "sudo passwd -l {{.Account}}"
+          requires_admin: true
+        - description: "Si debe usarse, asignar una contraseña fuerte o preferir autenticación por llave."
+          command: "sudo passwd {{.Account}}"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Bloquee la cuenta {{.Account}} o asígnele contraseña."
+- rule_id: SA-ACCT-LNX-003
+  applies_to: [linux]
+  risk: "{{.Account}} puede ejecutar cualquier comando como root sin contraseña ({{.Source}}). Si esa cuenta se compromete, el atacante obtiene root sin esfuerzo."
+  verification:
+    description: "La regla NOPASSWD: ALL ya no debe existir."
+    command: "sudo grep -rn 'NOPASSWD' /etc/sudoers /etc/sudoers.d/"
+  variants:
+    linux:
+      steps:
+        - description: "Editar la regla con visudo y exigir contraseña o limitarla a comandos concretos."
+          command: "sudo visudo -f {{.Source}}"
+          requires_admin: true
+          notes: "Ejemplo seguro: deploy ALL=(root) NOPASSWD: /usr/bin/systemctl restart miapp"
+    generic:
+      steps:
+        - description: "Elimine NOPASSWD: ALL de {{.Source}}."
+- rule_id: SA-ACCT-LNX-004
+  applies_to: [linux]
+  risk: "{{.Source}} contiene una llave SSH débil ({{.Detail}}) que puede romperse o está obsoleta."
+  verification:
+    description: "No deben quedar llaves DSA ni RSA menores a 2048 bits."
+  variants:
+    linux:
+      steps:
+        - description: "Generar una llave nueva ed25519 en el equipo del usuario."
+          command: "ssh-keygen -t ed25519 -C '{{.Account}}'"
+        - description: "Reemplazar la llave débil en authorized_keys por la nueva."
+          command: "sudo -u {{.Account}} nano {{.Source}}"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Reemplace la llave débil de {{.Source}} por una ed25519."
+- rule_id: SA-ACCT-LNX-005
+  applies_to: [linux]
+  risk: "La cuenta de servicio {{.Account}} tiene shell interactivo ({{.Detail}}). Si el servicio se compromete, facilita obtener una terminal."
+  verification:
+    description: "La cuenta debe tener shell /usr/sbin/nologin."
+    command: "getent passwd {{.Account}}"
+  variants:
+    linux:
+      steps:
+        - description: "Cambiar el shell a nologin."
+          command: "sudo usermod -s /usr/sbin/nologin {{.Account}}"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Asigne nologin a {{.Account}}."
+- rule_id: SA-ACCT-WIN-001
+  applies_to: [windows]
+  risk: "{{.Account}} es miembro de {{.Source}}. Revise que cada administrador sea necesario."
+  variants:
+    windows:
+      steps:
+        - description: "Revisar los miembros del grupo y quitar los que no sean necesarios."
+          command: "Get-LocalGroupMember -SID S-1-5-32-544"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise los administradores."
+- rule_id: SA-ACCT-WIN-002
+  applies_to: [windows]
+  risk: "La cuenta {{.Account}} está habilitada y no requiere contraseña."
+  verification:
+    description: "La cuenta debe requerir contraseña o estar deshabilitada."
+    command: "net user {{.Account}}"
+  variants:
+    windows:
+      steps:
+        - description: "Exigir contraseña a la cuenta."
+          command: "Set-LocalUser -Name '{{.Account}}' -PasswordNeverExpires $false; net user '{{.Account}}' /passwordreq:yes"
+          requires_admin: true
+        - description: "Si no se usa, deshabilitarla."
+          command: "Disable-LocalUser -Name '{{.Account}}'"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Exija contraseña a {{.Account}}."
+- rule_id: SA-ACCT-WIN-003
+  applies_to: [windows]
+  risk: "La cuenta de invitado está habilitada: permite acceso anónimo al equipo."
+  verification:
+    description: "La cuenta Guest debe estar deshabilitada."
+    command: "Get-LocalUser -Name '{{.Account}}'"
+  variants:
+    windows:
+      steps:
+        - description: "Deshabilitar la cuenta de invitado."
+          command: "Disable-LocalUser -Name '{{.Account}}'"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Deshabilite la cuenta de invitado."
+- rule_id: SA-ACCT-MAC-001
+  applies_to: [darwin]
+  risk: "La cuenta de invitado de macOS está habilitada: permite iniciar sesión sin credenciales."
+  verification:
+    description: "GuestEnabled debe ser 0."
+    command: "sudo defaults read /Library/Preferences/com.apple.loginwindow GuestEnabled"
+  variants:
+    darwin:
+      steps:
+        - description: "Deshabilitar la cuenta de invitado."
+          command: "sudo defaults write /Library/Preferences/com.apple.loginwindow GuestEnabled -bool false"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Deshabilite la cuenta de invitado."
+- rule_id: SA-ACCT-MAC-002
+  applies_to: [darwin]
+  risk: "{{.Account}} es administrador del equipo. Revise que sea necesario."
+  variants:
+    darwin:
+      steps:
+        - description: "Revisar los administradores y quitar los innecesarios."
+          command: "dscl . -read /Groups/admin GroupMembership"
+    generic:
+      steps:
+        - description: "Revise los administradores."

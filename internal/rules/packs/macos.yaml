@@ -1,0 +1,237 @@
+# Generado por scripts/gen_rules.py: no editar a mano.
+- id: SA-HARD-MAC-001
+  cis_ref: 5.1.2
+  title: Protección de integridad del sistema (SIP) desactivada
+  severity: high
+  check:
+    type: command_output
+    command: csrutil
+    args:
+    - status
+    pattern: status:\s+enabled
+    expect: present
+    missing: skip
+  risk: Sin SIP, malware con root puede modificar el sistema operativo y ocultarse.
+  remediation:
+    darwin:
+      steps:
+      - description: Reactivar SIP desde el modo de recuperación (arranque con Cmd+R o botón de encendido en Apple Silicon).
+        command: csrutil enable
+        requires_admin: true
+        requires_reboot: true
+    generic:
+      steps:
+      - description: Reactivar SIP desde el modo de recuperación (arranque con Cmd+R o botón de encendido en Apple Silicon).
+  verification:
+    description: SIP debe estar habilitado.
+    command: csrutil status
+  applies_to:
+    os_family: darwin
+- id: SA-HARD-MAC-002
+  cis_ref: 2.6.4
+  title: Gatekeeper desactivado
+  severity: high
+  check:
+    type: command_output
+    command: spctl
+    args:
+    - --status
+    pattern: assessments enabled
+    expect: present
+    missing: skip
+  risk: Sin Gatekeeper se pueden ejecutar aplicaciones sin firma ni notarización.
+  remediation:
+    darwin:
+      steps:
+      - description: Activar Gatekeeper.
+        command: sudo spctl --master-enable
+        requires_admin: true
+    generic:
+      steps:
+      - description: Activar Gatekeeper.
+  verification:
+    description: Las evaluaciones deben estar activadas.
+    command: spctl --status
+  applies_to:
+    os_family: darwin
+- id: SA-HARD-MAC-003
+  cis_ref: 2.6.5
+  title: FileVault desactivado
+  severity: high
+  check:
+    type: command_output
+    command: fdesetup
+    args:
+    - status
+    pattern: FileVault is On
+    expect: present
+    missing: skip
+  risk: Sin cifrado de disco, el robo del equipo expone todos los datos.
+  remediation:
+    darwin:
+      steps:
+      - description: Activar FileVault y guardar la clave de recuperación.
+        command: sudo fdesetup enable
+        requires_admin: true
+    generic:
+      steps:
+      - description: Activar FileVault y guardar la clave de recuperación.
+  verification:
+    description: FileVault debe estar activo.
+    command: fdesetup status
+  applies_to:
+    os_family: darwin
+- id: SA-HARD-MAC-004
+  cis_ref: 2.6.3
+  title: Firewall de aplicaciones desactivado
+  severity: medium
+  check:
+    type: command_output
+    command: socketfilterfw
+    args:
+    - --getglobalstate
+    pattern: enabled
+    expect: present
+    missing: skip
+  risk: Sin firewall, cualquier servicio que escuche queda expuesto en la red.
+  remediation:
+    darwin:
+      steps:
+      - description: Activar el firewall de aplicaciones.
+        command: sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
+        requires_admin: true
+    generic:
+      steps:
+      - description: Activar el firewall de aplicaciones.
+  verification:
+    description: El firewall debe estar activo.
+    command: /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
+  applies_to:
+    os_family: darwin
+- id: SA-HARD-MAC-005
+  cis_ref: 2.3.3.5
+  title: Inicio de sesión remoto (SSH) activado
+  severity: low
+  check:
+    type: command_output
+    command: systemsetup-remotelogin
+    args:
+    - -getremotelogin
+    pattern: Remote Login:\s+On
+    expect: absent
+    missing: skip
+  risk: SSH activo amplía la superficie de ataque si no se necesita.
+  remediation:
+    darwin:
+      steps:
+      - description: Desactivar el inicio de sesión remoto si no se usa.
+        command: sudo systemsetup -setremotelogin off
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desactivar el inicio de sesión remoto si no se usa.
+  verification:
+    description: Remote Login debe estar desactivado.
+    command: sudo systemsetup -getremotelogin
+  applies_to:
+    os_family: darwin
+- id: SA-HARD-MAC-006
+  cis_ref: '1.2'
+  title: Búsqueda automática de actualizaciones desactivada
+  severity: medium
+  check:
+    type: plist_value
+    path: /Library/Preferences/com.apple.SoftwareUpdate.plist
+    key: AutomaticCheckEnabled
+    expect: '1'
+    missing: fail
+  risk: Sin búsqueda automática, los parches de seguridad no se descubren a tiempo.
+  remediation:
+    darwin:
+      steps:
+      - description: Activar la búsqueda automática de actualizaciones.
+        command: sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool true
+        requires_admin: true
+    generic:
+      steps:
+      - description: Activar la búsqueda automática de actualizaciones.
+  verification:
+    description: AutomaticCheckEnabled debe ser 1.
+    command: defaults read /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled
+  applies_to:
+    os_family: darwin
+- id: SA-HARD-MAC-007
+  cis_ref: '1.5'
+  title: Actualizaciones críticas de seguridad no se instalan automáticamente
+  severity: medium
+  check:
+    type: plist_value
+    path: /Library/Preferences/com.apple.SoftwareUpdate.plist
+    key: CriticalUpdateInstall
+    expect: '1'
+    missing: fail
+  risk: Las respuestas rápidas de seguridad y los archivos de datos del sistema no se aplicarían.
+  remediation:
+    darwin:
+      steps:
+      - description: Activar la instalación automática de actualizaciones críticas.
+        command: sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall -bool true
+        requires_admin: true
+    generic:
+      steps:
+      - description: Activar la instalación automática de actualizaciones críticas.
+  verification:
+    description: CriticalUpdateInstall debe ser 1.
+    command: defaults read /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall
+  applies_to:
+    os_family: darwin
+- id: SA-HARD-MAC-008
+  cis_ref: '1.4'
+  title: Actualizaciones de macOS no se instalan automáticamente
+  severity: low
+  check:
+    type: plist_value
+    path: /Library/Preferences/com.apple.SoftwareUpdate.plist
+    key: AutomaticallyInstallMacOSUpdates
+    expect: '1'
+    missing: fail
+  risk: Sin instalación automática, las correcciones del sistema dependen de la acción manual.
+  remediation:
+    darwin:
+      steps:
+      - description: Activar la instalación automática de actualizaciones de macOS.
+        command: sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool true
+        requires_admin: true
+    generic:
+      steps:
+      - description: Activar la instalación automática de actualizaciones de macOS.
+  verification:
+    description: El valor debe ser 1.
+    command: defaults read /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates
+  applies_to:
+    os_family: darwin
+- id: SA-HARD-MAC-009
+  cis_ref: 2.6.3.2
+  title: Modo sigiloso del firewall desactivado
+  severity: low
+  check:
+    type: plist_value
+    path: /Library/Preferences/com.apple.alf.plist
+    key: stealthenabled
+    expect: '1'
+    missing: skip
+  risk: Sin modo sigiloso el equipo responde a sondeos de red, facilitando su descubrimiento.
+  remediation:
+    darwin:
+      steps:
+      - description: Activar el modo sigiloso.
+        command: sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on
+        requires_admin: true
+    generic:
+      steps:
+      - description: Activar el modo sigiloso.
+  verification:
+    description: El modo sigiloso debe estar activo.
+    command: /usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode
+  applies_to:
+    os_family: darwin

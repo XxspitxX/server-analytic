@@ -1,0 +1,3 @@
+# app
+flask>=2.0
+sa-demo-py==1.0.0  # pinned

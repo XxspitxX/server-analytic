@@ -1,0 +1,34 @@
+# Build
+bin/
+dist/
+*.exe
+*.test
+*.out
+coverage.*
+vendor/
+
+# Runtime output
+server-analytic-out/
+
+# Secrets
+keys/*.key
+*.key
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.tmp
+
+# Packaging state (make package) — also covered by dist/, listed for clarity
+dist/logs/
+dist/.state/
+dist/.work/
+dist/server-analytic.tmp/
+*.zip.tmp
+
+# Árboles de prueba: tienen carpetas bin/ y archivos .exe a propósito (spec 007)
+!testdata/**/bin/
+!testdata/**/*.exe

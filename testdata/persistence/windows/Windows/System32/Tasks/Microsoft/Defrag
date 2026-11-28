@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-16"?>
+<Task><Actions><Exec><Command>%windir%\system32\defrag.exe</Command><Arguments>-c</Arguments></Exec></Actions></Task>

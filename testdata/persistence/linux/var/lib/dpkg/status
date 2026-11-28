@@ -1,0 +1,11 @@
+Package: linux-image
+Status: install ok installed
+Version: 6.1.0
+
+Package: openssh-server
+Status: install ok installed
+Version: 9.2
+
+Package: cron
+Status: install ok installed
+Version: 3.0

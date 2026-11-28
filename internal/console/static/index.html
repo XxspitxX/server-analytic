@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consola de análisis</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">server-analytic · <span id="hostname">…</span></div>
+  <div class="top-controls">
+    <label class="sr" for="report-select">Reporte</label>
+    <select id="report-select" aria-label="Reporte"></select>
+    <button id="btn-compare" type="button">Comparar</button>
+    <button id="btn-fleet" type="button">Flota</button>
+    <button id="btn-chat" type="button" class="hidden">Preguntar a la IA</button>
+    <span id="badge-priv" class="badge"></span>
+    <span id="badge-ai" class="badge hidden"></span>
+  </div>
+</header>
+<div id="remote-banner" class="banner danger hidden" role="alert"></div>
+<div id="notice" class="banner hidden" role="status"></div>
+
+<main id="main">
+  <section id="empty" class="empty hidden">
+    <h2>No hay reportes en este equipo</h2>
+    <p>Ejecute un análisis desde la terminal y vuelva a abrir la consola:</p>
+    <pre id="empty-cmd">sudo ./run.sh</pre>
+    <button type="button" class="copy" data-copy-from="empty-cmd">Copiar comando</button>
+    <p>También puede cargar reportes de otros equipos en la vista de <strong>Flota</strong>.</p>
+  </section>
+
+  <section id="view-report">
+    <div class="filters" id="filters">
+      <input id="f-text" type="search" placeholder="Buscar en título, ruta, paquete, regla o CVE" aria-label="Buscar">
+      <select id="f-sev" aria-label="Severidad mínima">
+        <option value="">Todas las severidades</option>
+        <option value="1">Baja o más</option>
+        <option value="2">Media o más</option>
+        <option value="3">Alta o más</option>
+        <option value="4">Solo críticas</option>
+      </select>
+      <select id="f-dom" aria-label="Área"><option value="">Todas las áreas</option></select>
+      <input id="f-path" type="search" placeholder="Ruta contiene" aria-label="Ruta contiene">
+      <input id="f-pkg" type="search" placeholder="Paquete" aria-label="Paquete">
+      <select id="f-state" aria-label="Estado">
+        <option value="">Todos los estados</option>
+        <option value="open">Abiertos</option>
+        <option value="false_positive">Falsos positivos</option>
+        <option value="accepted">Aceptados</option>
+        <option value="expired">Marca vencida</option>
+      </select>
+      <select id="f-mconf" aria-label="Confianza del malware">
+        <option value="">Confianza (malware)</option>
+        <option value="exact">Coincidencia exacta</option>
+        <option value="rule">Regla</option>
+        <option value="heuristic">Heurística</option>
+      </select>
+      <select id="f-mode" aria-label="Solución">
+        <option value="">Con o sin solución</option>
+        <option value="apply">Aplicable</option>
+        <option value="guide">Solo guía</option>
+        <option value="none">Sin solución</option>
+      </select>
+      <label class="check"><input id="f-kev" type="checkbox"> Explotación conocida</label>
+      <label class="check"><input id="f-test" type="checkbox"> Ocultar archivos de prueba</label>
+      <button id="f-clear" type="button">Quitar filtros</button>
+    </div>
+    <div id="chips" class="chips" aria-label="Filtros activos"></div>
+
+    <div class="summary" id="summary"></div>
+    <div class="charts" id="charts"></div>
+
+    <div class="table-head">
+      <h2 id="table-title">Hallazgos</h2>
+      <div class="table-tools">
+        <details class="cols"><summary>Columnas</summary><div id="col-picker"></div></details>
+        <button id="exp-csv" type="button">Exportar CSV</button>
+        <button id="exp-json" type="button">Exportar JSON</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+    <div class="pager" id="pager"></div>
+  </section>
+
+  <section id="view-compare" class="hidden">
+    <div class="table-head">
+      <h2>Comparar con un análisis anterior</h2>
+      <div class="table-tools">
+        <select id="cmp-prev" aria-label="Reporte anterior"></select>
+        <button id="cmp-close" type="button">Volver</button>
+      </div>
+    </div>
+    <div class="tabs" id="cmp-tabs"></div>
+    <div id="cmp-body"></div>
+  </section>
+
+  <section id="view-fleet" class="hidden">
+    <div class="table-head">
+      <h2>Vista de flota</h2>
+      <div class="table-tools">
+        <label class="file-btn">Cargar reportes (JSON)<input id="fleet-files" type="file" accept=".json,application/json" multiple></label>
+        <label class="file-btn">Cargar carpeta<input id="fleet-dir" type="file" multiple webkitdirectory></label>
+        <button id="fleet-close" type="button">Volver</button>
+      </div>
+    </div>
+    <p class="muted">Los reportes de otros equipos son solo datos: las acciones locales no están disponibles y se ofrece copiar el comando.</p>
+    <div id="fleet-body"></div>
+  </section>
+</main>
+
+<aside id="drawer" class="drawer hidden" aria-label="Detalle del hallazgo">
+  <div class="drawer-head">
+    <button id="drawer-close" type="button" aria-label="Cerrar">×</button>
+  </div>
+  <div id="drawer-body"></div>
+</aside>
+
+<aside id="chat" class="chat hidden" aria-label="Chat con la IA">
+  <div class="drawer-head">
+    <strong>IA</strong> <span id="chat-status" class="muted"></span>
+    <button id="chat-close" type="button" aria-label="Cerrar">×</button>
+  </div>
+  <div class="chat-controls">
+    <select id="chat-scope" aria-label="Ámbito">
+      <option value="report">Todo el análisis</option>
+      <option value="finding">Hallazgo abierto</option>
+      <option value="fix">Solución del hallazgo abierto</option>
+    </select>
+    <label class="check"><input id="chat-live" type="checkbox"> Incluir la comprobación en vivo</label>
+  </div>
+  <div id="chat-log" class="chat-log"></div>
+  <form id="chat-form">
+    <textarea id="chat-q" rows="3" maxlength="4000" placeholder="Por ejemplo: ¿esto es malware de verdad?" aria-label="Pregunta"></textarea>
+    <div class="chat-actions">
+      <button type="submit">Enviar</button>
+      <button id="chat-export" type="button">Exportar conversación</button>
+    </div>
+  </form>
+  <p class="muted small">Las respuestas son orientativas. Los comandos que proponga la IA no están verificados: revíselos antes de usarlos.</p>
+</aside>
+
+<dialog id="mark-dialog">
+  <form method="dialog" id="mark-form">
+    <h3 id="mark-title">Marcar</h3>
+    <label for="mark-reason">Motivo (obligatorio, entre 3 y 500 caracteres)</label>
+    <textarea id="mark-reason" rows="4" minlength="3" maxlength="500" required></textarea>
+    <p id="mark-msg" class="msg" role="alert"></p>
+    <div class="dialog-actions">
+      <button value="cancel" type="button" id="mark-cancel">Cancelar</button>
+      <button value="ok" type="submit" id="mark-ok">Guardar marca</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/static/csv.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/charts.js"></script>
+<script src="/static/table.js"></script>
+<script src="/static/detail.js"></script>
+<script src="/static/chat.js"></script>
+<script src="/static/fleet.js"></script>
+<script src="/static/main.js"></script>
+</body>
+</html>

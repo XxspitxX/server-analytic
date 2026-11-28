@@ -1,0 +1,16 @@
+# Hashes de credenciales POR DEFECTO conocidos (spec 011, US2, FR-004).
+#
+# Esta lista detecta por COMPARACIÓN EXACTA (igualdad de cadena) cuentas que conservan un hash de
+# contraseña por defecto publicado — típico de imágenes/appliances que se distribuyen con un
+# /etc/shadow fijo. NO es cracking: no se adivina ni se prueba nada; solo se compara el campo de
+# hash de /etc/shadow contra esta lista.
+#
+# Alcance (FR-004 / research R2): solo hashes SIN SAL o hashes PUBLICADOS con salt fijo conocido.
+# Los hashes salados por instalación (salt propio y aleatorio) NO se pueden listar ni comparar.
+#
+# Formato: una entrada por línea — "<hash-completo>  # descripción/origen". Líneas vacías y las que
+# empiezan por '#' se ignoran. El responsable/operador amplía esta lista con hashes por defecto
+# verificados de su inventario de appliances.
+#
+# ENTRADA DE PRUEBA (usada por los tests; no coincide con ningún sistema real):
+$6$saexample$0TESTHASHdefaultcredentialEXAMPLEonlyusedbyunittestsNOTREALxx/  # ejemplo para pruebas

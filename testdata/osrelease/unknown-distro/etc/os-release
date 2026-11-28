@@ -1,0 +1,4 @@
+NAME="Foo Linux"
+ID=foolinux
+VERSION_ID="1.0"
+PRETTY_NAME="Foo Linux 1.0"

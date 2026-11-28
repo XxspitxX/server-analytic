@@ -1,0 +1,6 @@
+[Unit]
+Description=Updater
+[Service]
+ExecStart=/tmp/.x/updater --daemon
+[Install]
+WantedBy=multi-user.target

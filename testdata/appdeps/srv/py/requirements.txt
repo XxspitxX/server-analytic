@@ -1,0 +1,4 @@
+flask==2.0.1
+Django[argon2]==3.2.0  # web
+-r other.txt
+requests>=2.0

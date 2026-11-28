@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Reporte de seguridad · {{.R.Host.Hostname}}</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d1f23;--muted:#6b7280;--line:#e5e7eb;--crit:#c62828;--high:#e65100;--med:#b8860b;--low:#2e7d32;--info:#6b7280;--accent:#2563eb}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#1a1d24;--fg:#e8eaed;--muted:#9aa0a6;--line:#2c313a;--accent:#60a5fa}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:24px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}h1{margin:0 0 4px;font-size:22px}h2{font-size:17px;margin:28px 0 10px}
+.meta{color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card b{display:block;font-size:24px}.card span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.s-critical{color:var(--crit)}.s-high{color:var(--high)}.s-medium{color:var(--med)}.s-low{color:var(--low)}.s-info{color:var(--info)}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.warn{background:#fff4e5;border:1px solid #f5c26b;color:#7a4b00;border-radius:8px;padding:10px 12px;margin:10px 0}
+@media (prefers-color-scheme:dark){.warn{background:#2b2111;border-color:#7a5a1d;color:#f5c26b}}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted);text-transform:uppercase}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.filters select,.filters input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+details.f{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.f>summary{cursor:pointer;padding:10px 12px;display:flex;gap:10px;align-items:baseline;list-style:none}
+details.f>summary::-webkit-details-marker{display:none}.band{font-weight:700;min-width:28px}.title{flex:1}
+.body{padding:0 14px 14px;border-top:1px solid var(--line)}.body h4{margin:14px 0 6px;font-size:13px}
+ol.steps li{margin:6px 0}code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:4px 0}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:13px}.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-all}
+.muted{color:var(--muted)}footer{color:var(--muted);padding:30px 0;font-size:12px}
+.fixbtn{font:600 12px system-ui,sans-serif;padding:3px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+.fixbtn.done{background:var(--low);border-color:var(--low)}.fxid{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);min-width:86px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--muted);white-space:nowrap}.tag.ok{border-color:var(--low);color:var(--low)}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+#fixhint{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px}#fixhint p{margin:4px 0}#fixhint code{word-break:break-all}
+.fixopt{font:600 12px system-ui,sans-serif;padding:2px 10px;margin-left:6px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.ficha{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0;background:var(--bg)}
+.ficha h4{margin:10px 0 4px}.verdict{font-weight:700;border-radius:6px;padding:8px 10px;margin:0 0 8px;border-left:4px solid currentColor}
+.v-remove{color:var(--crit)}.v-update_dependency,.v-remove_dependency{color:var(--high)}.v-reinstall_dependency,.v-reinstall_package{color:var(--med)}.v-no_action{color:var(--low)}
+.verdict-reason{color:var(--fg);font-weight:400;margin:4px 0 0}
+h5.phase{margin:10px 0 2px;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.fp{font-size:11px;border:1px solid var(--low);color:var(--low);border-radius:4px;padding:0 6px;white-space:nowrap}
+.malg{font-size:11px;border-radius:4px;padding:0 6px;white-space:nowrap}
+.malg-confirmed{border:1px solid var(--crit);color:var(--crit);font-weight:600}
+.malg-heuristic{border:1px solid var(--muted);color:var(--muted)}
+.pager{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.pager button{font:600 12px system-ui,sans-serif;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.pager button:disabled{opacity:.45;cursor:default}
+.pager .pinfo{color:var(--muted)}
+.jsnav{display:none;flex-wrap:wrap;gap:6px 14px;margin:10px 0 2px;font-size:13px}
+.jsnav a{color:var(--accent);text-decoration:none}
+th.sortable{cursor:pointer;user-select:none}th.sortable::after{content:" \2195";color:var(--muted);font-size:10px}
+th.sortasc::after{content:" \2191";color:var(--fg)}th.sortdesc::after{content:" \2193";color:var(--fg)}
+.nomatch{color:var(--muted);padding:10px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Reporte de seguridad · {{.R.Host.Hostname}}</h1>
+<div class="meta">
+<span>{{.R.Host.OSName}} {{.R.Host.OSVersion}} ({{.R.Host.Arch}}, {{.R.Host.Environment}})</span>
+<span>Kernel {{.R.Host.KernelVersion}}</span>
+<span>Inicio {{.R.StartedAt}}</span>
+<span>Estado: {{scanStatus .R.Status}}</span>
+<span>Privilegios: {{.R.Privilege}}</span>
+<span>Herramienta {{.R.Tool.Version}} ({{.R.Tool.Flavor}})</span>
+{{if .R.VulnDB}}<span>Base {{.R.VulnDB.Version}} ({{.R.VulnDB.AgeDays}} días)</span>{{else}}<span>Sin base de vulnerabilidades</span>{{end}}
+</div>
+<div class="cards">
+<div class="card"><span>Críticas</span><b class="s-critical">{{.R.Summary.BySeverity.Critical}}</b></div>
+<div class="card"><span>Altas</span><b class="s-high">{{.R.Summary.BySeverity.High}}</b></div>
+<div class="card"><span>Medias</span><b class="s-medium">{{.R.Summary.BySeverity.Medium}}</b></div>
+<div class="card"><span>Bajas</span><b class="s-low">{{.R.Summary.BySeverity.Low}}</b></div>
+<div class="card"><span>Info</span><b class="s-info">{{.R.Summary.BySeverity.Info}}</b></div>
+<div class="card"><span>Código de salida</span><b>{{.R.Summary.ExitCode}}</b></div>
+</div>
+</div></header>
+<main class="wrap">
+<nav class="jsnav" id="jsnav" aria-label="Navegación rápida">
+{{if .R.AttackPaths}}<a href="#sec-paths">Caminos de ataque</a>{{end}}
+{{if .Fixes}}<a href="#sec-fixes">Plan de soluciones</a>{{end}}
+<a href="#sec-plan">Plan de acción</a>
+<a href="#sec-areas">Áreas analizadas</a>
+{{if .R.SkippedForPrivilege}}<a href="#sec-skip">Omitidas</a>{{end}}
+{{if .R.Warnings}}<a href="#sec-warn">Advertencias</a>{{end}}
+</nav>
+{{if .R.Host.EOL}}{{if .R.Host.EOL.IsEOL}}<div class="warn"><b>Sistema operativo fuera de soporte</b> desde {{deref .R.Host.EOL.EOLDate}}: no recibe parches de seguridad. Planifique la migración.</div>{{end}}{{end}}
+{{if .R.VulnDB}}{{if .R.VulnDB.Stale}}<div class="warn">La base de vulnerabilidades tiene {{.R.VulnDB.AgeDays}} días: genere e importe una nueva para detectar vulnerabilidades recientes.</div>{{end}}{{else}}<div class="warn">No se usó base de vulnerabilidades: los dominios de paquetes y dependencias no detectaron CVE.</div>{{end}}
+{{if eq .R.Status "interrupted"}}<div class="warn">El análisis fue interrumpido: el reporte es parcial.</div>{{end}}
+
+{{if .R.AttackPaths}}
+<h2 id="sec-paths">Caminos de ataque</h2>
+<p class="muted">Combinaciones de hallazgos que forman un riesgo encadenado (correlación por reglas, sin IA). Atienda esto primero: son las vías de entrada más probables.</p>
+{{range .R.AttackPaths}}
+<details class="f" open>
+<summary><span class="badge s-{{.Severity}}">{{sev .Severity}}</span><span class="title">{{.Title}}</span><span class="muted">{{len .FindingFingerprints}} hallazgo{{if ne (len .FindingFingerprints) 1}}s{{end}} · {{.ID}}</span></summary>
+<div class="body"><p>{{.Why}}</p></div>
+</details>
+{{end}}
+{{end}}
+
+{{if .R.Diff}}
+<h2>Cambios desde el análisis anterior</h2>
+<div class="cards">
+<div class="card"><span>Resueltos</span><b class="s-low">{{.R.Diff.Resolved}}</b></div>
+<div class="card"><span>Pendientes</span><b class="s-medium">{{.R.Diff.Pending}}</b></div>
+<div class="card"><span>Nuevos</span><b class="s-high">{{.R.Diff.New}}</b></div>
+</div>
+{{end}}
+
+{{if .Fixes}}
+<h2 id="sec-fixes">Plan de soluciones</h2>
+<p class="muted">{{.R.FixPlan.Totals.Fixes}} soluciones cubren {{.R.FixPlan.Totals.FindingsCovered}} hallazgos. Una solución agrupa todo lo que se corrige con la misma acción (por ejemplo, actualizar un paquete resuelve todas sus vulnerabilidades). Pulse <b>Resolver</b>: copia el comando para pegarlo en la terminal del servidor y, en Linux con el enlace registrado en este equipo, también puede abrir una terminal con la vista previa de esa solución. Nada se aplica sin que usted confirme escribiendo el ID. Este reporte no ejecuta nada por sí mismo.</p>
+<div class="hint" id="fixhint" hidden><p><span id="fixmsg">Comando copiado</span>: <code id="fixcmd"></code> · péguelo en una terminal del servidor.</p><p id="fixreg" hidden>Para que <b>Resolver</b> abra la terminal directamente en este equipo (Linux con escritorio), registre el enlace una vez, <b>sin sudo</b>, desde la carpeta del programa: <code>./run.sh fix --register-link</code> <button class="fixopt" type="button" id="fixon">Ya lo registré: abrir la terminal</button></p><p id="fixoff" hidden>Se pidió abrir una terminal. Si en su lugar apareció la tienda de aplicaciones o un aviso de que no hay aplicación para el enlace, este equipo no tiene el enlace registrado: verifíquelo con <code>server-analytic fix --link-status</code> y regístrelo con <code>./run.sh fix --register-link</code>. Mientras tanto ya tiene el comando copiado arriba. <button class="fixopt" type="button" id="fixstop">Volver a solo copiar</button></p></div>
+{{if .R.FixPlan.Recap}}<p class="muted">Desde el análisis anterior: {{len .R.FixPlan.Recap.Resolved}} soluciones resueltas · {{len .R.FixPlan.Recap.Pending}} pendientes · {{len .R.FixPlan.Recap.New}} nuevas.</p>{{end}}
+<div id="fixes">
+{{range .Fixes}}{{$x := .Fix}}
+<details class="f" data-sev="{{sevn $x.Severity}}" id="{{$x.ID}}">
+<summary><span class="fxid">{{$x.ID}}</span><span class="badge s-{{$x.Severity}}">{{sev $x.Severity}}</span><span class="title">{{$x.Title}} <span class="muted">· resuelve {{$x.Counts.Total}} hallazgo{{if ne $x.Counts.Total 1}}s{{end}}</span></span>{{if $x.Applyable}}<span class="tag ok">aplicable</span>{{else}}<span class="tag">solo guía</span>{{end}}{{with fixAvailLabel $x.FixAvailability}}<span class="tag">{{.}}</span>{{end}}{{if $x.FixCommand}}<button class="fixbtn" type="button" data-fix-command="{{$x.FixCommand}}"{{with fixLink $x $.R}} data-fix-link="{{.}}"{{end}} title="Resolver esta solución en este equipo (abre una terminal con la vista previa; nada se aplica sin confirmar)">Resolver</button>{{end}}</summary>
+<div class="body">
+<p class="muted">Acción: {{fixAction $x.Action}}{{if $x.ToVersion}} · versión mínima que corrige todo: <b>{{deref $x.ToVersion}}</b>{{end}}{{if $x.RequiresAdmin}} · requiere administrador{{end}}{{if $x.RequiresReboot}} · requiere reinicio{{end}}{{if not $x.Applyable}} · solo guía ({{$x.GuideOnlyReason}}){{end}}</p>
+{{with .Rep}}
+{{with opMark .Evidence}}<p class="fp"><b>{{markLabel .}}</b>: {{.Reason}} <span class="muted">({{.By}}, {{.At}})</span></p>{{end}}{{with opMarkExpired .Evidence}}<p><b class="s-high">El archivo cambió desde que se marcó; la marca ya no vale</b> <span class="muted">(marca de {{.By}}: {{.Reason}})</span></p>{{end}}<h4>Riesgo</h4><p>{{.Risk}}</p>
+{{if .Remediation}}<h4>Pasos</h4>
+{{if .Remediation.Generic}}<p class="hint">{{genericNotice}}</p>{{end}}
+{{template "steps" .Remediation.Steps}}{{end}}
+{{if .Verification}}<h4>Verificación</h4><p>{{.Verification.Description}}</p>{{if .Verification.Command}}<pre>{{deref .Verification.Command}}</pre>{{end}}{{end}}
+{{end}}
+{{if $x.Target.Paths}}<h4>{{if eq $x.Action "quarantine"}}Archivos{{else if eq $x.Action "update_dependency"}}Programas{{else}}Paquetes{{end}} ({{len $x.Target.Paths}})</h4><pre>{{join $x.Target.Paths "\n"}}</pre>{{end}}
+{{if $x.FixCommand}}<h4>Aplicar en el servidor</h4><pre>{{$x.FixCommand}}</pre><p class="hint">Pegue este comando en la terminal del servidor: verá los comandos y deberá confirmar antes de que se aplique nada.</p>{{end}}
+<h4>Hallazgos que resuelve ({{len .Covered}})</h4>
+<ul>{{range firstN .Covered 50}}<li><span class="badge s-{{.Severity}}">{{sev .Severity}}</span> {{.Title}}</li>{{end}}{{if gt (len .Covered) 50}}<li class="muted">… y {{sub (len .Covered) 50}} más (ver el plan de acción)</li>{{end}}</ul>
+</div>
+</details>
+{{end}}
+</div>
+{{end}}
+
+<h2 id="sec-plan">Plan de acción</h2>
+<p class="muted">Ordenado por prioridad (P1 primero): severidad, explotación conocida y exposición. Despliegue cada elemento para ver el riesgo, los pasos y cómo verificar la corrección. La herramienta nunca ejecuta estos comandos.</p>
+<div class="filters">
+<select id="fsev" aria-label="Severidad mínima"><option value="0">Todas las severidades</option><option value="1">Baja o más</option><option value="2">Media o más</option><option value="3">Alta o más</option><option value="4">Solo críticas</option></select>
+<select id="fdom" aria-label="Área"><option value="">Todas las áreas</option>{{range .Domains}}<option value="{{.Domain}}">{{dom .Domain}}</option>{{end}}</select>
+{{if .HasStatus}}<select id="fstatus" aria-label="Estado"><option value="">Todos los estados</option><option value="still_open">{{status "still_open"}}</option><option value="new">{{status "new"}}</option><option value="regressed">{{status "regressed"}}</option><option value="unverified">{{status "unverified"}}</option><option value="resolved">{{status "resolved"}}</option></select>{{end}}
+<select id="fmark" aria-label="Marcas del operador"><option value="">Con y sin marca</option><option value="hide">Ocultar marcados por el operador</option><option value="only">Solo marcados por el operador</option></select>
+<input id="fq" type="search" placeholder="Buscar…" aria-label="Buscar">
+<span class="muted" id="fcount"></span>
+</div>
+<div id="plan">
+{{range $i, $a := .Plan}}{{$f := index $a.Findings 0}}
+<details class="f" data-sev="{{if eq $a.Severity "critical"}}4{{else if eq $a.Severity "high"}}3{{else if eq $a.Severity "medium"}}2{{else if eq $a.Severity "low"}}1{{else}}0{{end}}" data-dom="{{$f.Domain}}" data-mark="{{if opMark $f.Evidence}}1{{end}}" data-status="{{$f.Status}}" data-malgroup="{{malGroup $f.MalwareIntel}}">
+<summary>{{with index $.FixOf $f.Fingerprint}}{{if .Fix.FixCommand}}<button class="fixbtn" type="button" data-fix-command="{{.Fix.FixCommand}}"{{with fixLink .Fix $.R}} data-fix-link="{{.}}"{{end}} title="Resolver con la solución {{.Fix.ID}}">Resolver</button>{{end}}{{end}}<span class="band">{{$a.Band}}</span><span class="badge s-{{$a.Severity}}">{{sev $a.Severity}}</span><span class="title">{{$a.Title}}{{with malGroup $f.MalwareIntel}} <span class="malg malg-{{.}}">{{malGroupLabel .}}</span>{{end}}{{if $f.MalwareIntel}}{{if $f.MalwareIntel.FalsePositive}} <span class="fp">Probable falso positivo</span>{{end}}{{end}}{{if index $f.Evidence "test_fixture"}} <span class="fp">Archivo de prueba</span>{{end}}{{with opMark $f.Evidence}} <span class="fp">{{markLabel .}}</span>{{end}}{{if gt (len $a.Findings) 1}} <span class="muted">({{len $a.Findings}} hallazgos)</span>{{end}}</span><span class="muted">{{dom $f.Domain}} · {{$a.Score}}</span></summary>
+<div class="body">
+{{range $a.Findings}}
+{{if gt (len $a.Findings) 1}}<h4>{{.Title}} <span class="badge s-{{.Severity}}">{{sev .Severity}}</span></h4>{{end}}
+{{with confidenceLabel .Confidence}}<p class="muted">Confianza: <b>{{.}}</b></p>{{end}}{{if .EvidenceSignals}}<p class="muted">Evidencia: {{range $i, $s := .EvidenceSignals}}{{if $i}}, {{end}}{{$s.Kind}} <span class="muted">({{$s.Source}}, {{$s.Strength}})</span>{{end}}</p>{{end}}
+<h4>Riesgo</h4><p>{{.Risk}}</p>
+{{if .KnownExploited}}<p><b class="s-critical">Explotación activa conocida (CISA KEV).</b></p>{{end}}
+{{if .Remediation}}<h4>Pasos de remediación</h4>
+{{if .Remediation.Generic}}<p class="hint">{{genericNotice}}</p>{{end}}
+{{template "steps" .Remediation.Steps}}{{end}}
+{{if .Verification}}<h4>Verificación</h4><p>{{.Verification.Description}}</p>{{if .Verification.Command}}<pre>{{deref .Verification.Command}}</pre>{{end}}{{end}}
+{{if .MalwareIntel}}{{template "ficha" .MalwareIntel}}{{end}}
+<h4>Evidencia</h4><dl class="kv">{{range evidence .Evidence}}<dt>{{.K}}</dt><dd>{{.V}}</dd>{{end}}<dt>regla</dt><dd>{{.RuleID}}</dd>{{if .CVSS}}<dt>CVSS</dt><dd>{{.CVSS.Score}} ({{.CVSS.Version}})</dd>{{end}}{{if .DiffStatus}}<dt>cambio</dt><dd>{{deref .DiffStatus}}</dd>{{end}}</dl>
+{{if .References}}<h4>Referencias</h4><p class="muted">{{range .References}}{{if .ID}}{{.ID}} {{end}}{{if .URL}}{{.URL}} {{end}}· {{end}}</p>{{end}}
+{{end}}
+</div>
+</details>
+{{else}}<p>No se encontraron hallazgos.</p>{{end}}
+</div>
+<p class="nomatch" id="fnomatch" hidden>Ningún hallazgo coincide con los filtros.</p>
+<div class="pager" id="ppager" role="navigation" aria-label="Paginación">
+<button type="button" id="pprev">◀ Anterior</button>
+<span class="pinfo" id="pinfo"></span>
+<button type="button" id="pnext">Siguiente ▶</button>
+</div>
+
+<h2 id="sec-areas">Áreas analizadas</h2>
+<table data-sortable="1"><thead><tr><th class="sortable">Área</th><th class="sortable">Estado</th><th class="sortable" data-num="1">Hallazgos</th><th class="sortable" data-num="1">Elementos</th><th>Detalle</th></tr></thead><tbody>
+{{range .Domains}}<tr><td>{{dom .Domain}}</td><td>{{status .Status}}</td><td>{{.FindingsCount}}</td><td>{{.ItemsInspected}}</td><td class="muted">{{deref .Reason}}{{if .LimitedBy}} [{{join .LimitedBy ", "}}]{{end}}</td></tr>{{end}}
+</tbody></table>
+
+{{if .R.SkippedForPrivilege}}<h2 id="sec-skip">Verificaciones omitidas por falta de privilegios</h2>
+<table data-sortable="1"><thead><tr><th class="sortable">Área</th><th class="sortable">Verificación</th><th class="sortable">Motivo</th></tr></thead><tbody>
+{{range .R.SkippedForPrivilege}}<tr><td>{{dom .Domain}}</td><td>{{.Check}}</td><td>{{.Reason}}</td></tr>{{end}}
+</tbody></table>{{end}}
+
+{{if .R.Warnings}}<h2 id="sec-warn">Advertencias</h2><ul>{{range .R.Warnings}}<li>{{.Message}}</li>{{end}}</ul>{{end}}
+<footer>Generado por server-analytic {{.R.Tool.Version}} el {{.Generated}} · host_id {{.R.Host.HostID}} · análisis {{.R.ScanID}}. Reporte local: no contiene recursos externos.</footer>
+</main>
+<script>
+(function(){var s=document.getElementById('fsev'),d=document.getElementById('fdom'),q=document.getElementById('fq'),c=document.getElementById('fcount'),m=document.getElementById('fmark'),st=document.getElementById('fstatus'),nav=document.getElementById('jsnav'),pager=document.getElementById('ppager'),pinfo=document.getElementById('pinfo'),prev=document.getElementById('pprev'),next=document.getElementById('pnext'),nomatch=document.getElementById('fnomatch');
+var SIZE=25,page=0,items=[].slice.call(document.querySelectorAll('#plan details'));
+if(nav){nav.style.display='flex'}
+function matches(e){var min=+s.value,dom=d.value,t=q.value.toLowerCase(),mk=m.value,sv=st?st.value:'',mm=e.dataset.mark==='1';
+return +e.dataset.sev>=min&&(!dom||e.dataset.dom===dom)&&(!sv||e.dataset.status===sv)&&(!t||e.textContent.toLowerCase().indexOf(t)>=0)&&(mk!=='hide'||!mm)&&(mk!=='only'||mm)}
+function render(){var vis=[];items.forEach(function(e){if(matches(e)){vis.push(e)}else{e.style.display='none'}});
+var pages=Math.max(1,Math.ceil(vis.length/SIZE));if(page>=pages){page=pages-1}if(page<0){page=0}
+vis.forEach(function(e,i){e.style.display=(i>=page*SIZE&&i<(page+1)*SIZE)?'':'none'});
+if(c){c.textContent=vis.length+' hallazgo'+(vis.length===1?'':'s')}
+if(nomatch){nomatch.hidden=vis.length>0}
+if(pager){if(vis.length>SIZE){pager.style.display='flex';pinfo.textContent='Página '+(page+1)+' de '+pages;prev.disabled=page===0;next.disabled=page>=pages-1}else{pager.style.display='none'}}}
+function reset(){page=0;render()}
+function top(){var h=document.getElementById('sec-plan');if(h){window.scrollTo(0,h.getBoundingClientRect().top+window.pageYOffset-10)}}
+s.onchange=d.onchange=m.onchange=reset;if(st){st.onchange=reset}q.oninput=reset;
+if(prev){prev.onclick=function(){if(page>0){page--;render();top()}}}
+if(next){next.onclick=function(){page++;render();top()}}
+render()})();
+(function(){document.querySelectorAll('table[data-sortable] th.sortable').forEach(function(th){th.addEventListener('click',function(){
+var tb=th.closest('table'),body=tb.tBodies[0],ths=[].slice.call(th.parentNode.children),idx=ths.indexOf(th),
+num=th.dataset.num==='1',asc=!th.classList.contains('sortasc');
+ths.forEach(function(x){x.classList.remove('sortasc','sortdesc')});th.classList.add(asc?'sortasc':'sortdesc');
+var rows=[].slice.call(body.rows);rows.sort(function(a,b){var x=a.cells[idx].textContent.trim(),y=b.cells[idx].textContent.trim();
+if(num){x=parseFloat(x)||0;y=parseFloat(y)||0;return asc?x-y:y-x}return asc?x.localeCompare(y):y.localeCompare(x)});
+rows.forEach(function(r){body.appendChild(r)})})})})();
+(function(){var ua=navigator.userAgent,lx=/Linux/.test(ua)&&!/Android/.test(ua),K='sa-open-terminal',last='';
+function on(){try{return localStorage.getItem(K)==='1'}catch(e){return false}}
+function setOn(v){try{if(v){localStorage.setItem(K,'1')}else{localStorage.removeItem(K)}}catch(e){}}
+function $(i){return document.getElementById(i)}
+function label(b,t){var o=b.textContent;b.textContent=t;b.classList.add('done');setTimeout(function(){b.textContent=o;b.classList.remove('done')},1600)}
+function hint(b,c,ok,link,opened){var h=$('fixhint');if(!h)return;var d=b.closest('details');if(d){d.insertAdjacentElement('afterend',h)}
+$('fixmsg').textContent=ok?'Comando copiado':'Comando';$('fixcmd').textContent=c;$('fixreg').hidden=!(link&&lx)||opened;$('fixoff').hidden=!opened;h.hidden=false}
+function openTerm(link){setOn(true);window.location.href=link}
+document.querySelectorAll('.fixbtn').forEach(function(b){b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();
+var c=b.getAttribute('data-fix-command'),link=b.getAttribute('data-fix-link');last=link||'';
+function done(ok){var go=link&&lx&&on();if(!ok&&!go){window.prompt('Copie este comando y péguelo en la terminal del servidor:',c)}
+label(b,go?'Abriendo…':(ok?'Copiado':'Comando'));hint(b,c,ok,link,go);if(go){openTerm(link)}}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c).then(function(){done(true)},function(){done(false)})}else{done(false)}})});
+var y=$('fixon'),n=$('fixstop');
+if(y){y.addEventListener('click',function(){if(last){$('fixreg').hidden=true;$('fixoff').hidden=false;openTerm(last)}})}
+if(n){n.addEventListener('click',function(){setOn(false);$('fixoff').hidden=true;$('fixreg').hidden=!(last&&lx)})}})();
+</script>
+</body>
+</html>
+{{define "steps"}}{{range phaseGroups .}}{{if .Impact}}<p class="warn">{{impactNotice}}</p>{{end}}{{if .Label}}<h5 class="phase">{{.Label}}</h5><ol class="steps" start="{{.Start}}">{{else}}<ol class="steps">{{end}}{{range .Steps}}<li>{{.Description}}{{if .RequiresAdmin}} <span class="muted">[admin]</span>{{end}}{{if .RequiresReboot}} <span class="muted">[requiere reinicio]</span>{{end}}{{if .Command}}<pre>{{deref .Command}}</pre>{{end}}{{if .Notes}}<div class="muted">{{deref .Notes}}</div>{{end}}</li>{{end}}</ol>{{end}}{{end}}
+{{define "ficha"}}<div class="ficha">
+<h4>Ficha del malware {{with malGroup .}}<span class="malg malg-{{.}}">{{malGroupLabel .}}</span>{{end}}</h4>
+<div class="verdict v-{{.Verdict}}">{{verdictBanner .}}{{if .VerdictReason}}<p class="verdict-reason">{{.VerdictReason}}</p>{{end}}</div>
+<p class="hint">¿Falso positivo? Márquelo con su motivo desde la consola de análisis (<code>server-analytic console</code>): se guarda solo en este equipo y, en los análisis siguientes, el hallazgo pasa a Info y sale del plan. Este reporte no marca nada por sí mismo.</p>
+<dl class="kv"><dt>familia</dt><dd>{{if .Family}}{{.Family.Name}}{{else}}Familia no identificada{{end}}</dd><dt>tipo</dt><dd>{{.TypeLabel}}</dd><dt>confianza</dt><dd>{{confLabel .Confidence}}</dd>{{if .IntelSource.DBVersion}}<dt>fuente</dt><dd>base offline {{.IntelSource.DBVersion}} ({{.IntelSource.GeneratedAt}})</dd>{{end}}{{if .Owner}}{{if .Owner.Name}}<dt>pertenece a</dt><dd>{{.Owner.Name}} {{.Owner.Version}}{{if .Owner.Ecosystem}} ({{.Owner.Ecosystem}}){{end}}{{if .Owner.Project}} · {{.Owner.Project}}{{end}}{{if .Owner.Integrity}} · {{.Owner.Integrity}}{{end}}</dd>{{end}}{{end}}</dl>
+{{if not .IntelSource.DBVersion}}<p class="warn">{{noDBNotice}}</p>{{else if .IntelSource.Stale}}<p class="warn">{{staleNotice}}</p>{{end}}
+<h4>Qué es</h4><p>{{.Description}}</p>
+<dl class="kv">{{if .Entry}}<dt>vía de entrada</dt><dd>{{.Entry}}</dd>{{end}}{{if .Persistence}}<dt>persistencia</dt><dd>{{.Persistence}}</dd>{{end}}{{if .Risk}}<dt>qué pone en riesgo</dt><dd>{{.Risk}}</dd>{{end}}</dl>
+<h4>Relacionado en este servidor</h4>
+{{if not .Links.Complete}}<p class="warn">Los vínculos pueden estar incompletos: {{.Links.IncompleteReason}}</p>{{end}}
+{{if linksEmpty .Links}}<p class="muted">{{noLinksNotice}}</p>{{end}}
+{{if .Links.Processes}}<table><thead><tr><th>PID</th><th>Usuario</th><th>Inicio</th><th>Ejecutable</th><th>Línea de comando</th><th>Borrado</th></tr></thead><tbody>{{range .Links.Processes}}<tr><td>{{.PID}}</td><td>{{.User}}</td><td>{{.StartedAt}}</td><td>{{.Exe}}</td><td><code>{{.Cmdline}}</code></td><td>{{if .Deleted}}sí{{else}}no{{end}}</td></tr>{{end}}</tbody></table>{{end}}
+{{if .Links.Network}}<table><thead><tr><th>PID</th><th>Proto</th><th>Local</th><th>Remoto</th><th>Estado</th></tr></thead><tbody>{{range .Links.Network}}<tr><td>{{.PID}}</td><td>{{.Proto}}</td><td>{{.Local}}</td><td>{{.Remote}}</td><td>{{.State}}</td></tr>{{end}}</tbody></table>{{end}}
+{{if .Links.Persistence}}<table><thead><tr><th>Mecanismo</th><th>Ubicación</th><th>Línea</th></tr></thead><tbody>{{range .Links.Persistence}}<tr><td>{{.Mechanism}}</td><td>{{.Location}}</td><td><code>{{.Line}}</code></td></tr>{{end}}</tbody></table>{{end}}
+{{if .Links.Siblings}}<table><thead><tr><th>Archivo relacionado</th><th>Motivo</th></tr></thead><tbody>{{range .Links.Siblings}}<tr><td>{{.Path}}</td><td>{{if eq .Reason "same_hash"}}mismo hash{{else}}misma carpeta{{end}}</td></tr>{{end}}</tbody></table>{{end}}
+{{if gt (len .Matches) 1}}<h4>Coincidencias</h4><ul>{{range .Matches}}<li>{{confLabel .Confidence}}: {{.Engine}} {{.Rule}}{{if .Family}} ({{.Family}}){{end}}</li>{{end}}</ul>{{end}}
+</div>{{end}}

@@ -1,0 +1,1335 @@
+# Generado por scripts/gen_rules.py: no editar a mano.
+- id: SA-HARD-LNX-001
+  cis_ref: 5.2.10
+  title: SSH permite iniciar sesión como root
+  severity: high
+  check:
+    path: /etc/ssh/sshd_config
+    paths: &id001
+    - /etc/ssh/sshd_config.d/*.conf
+    missing: skip
+    type: file_regex
+    pattern: ^\s*PermitRootLogin\s+no\s*$
+    expect: present
+  risk: Permitir el acceso directo de root por SSH facilita ataques de fuerza bruta contra la cuenta más privilegiada y elimina la trazabilidad de quién administra.
+  remediation:
+    linux:
+      steps:
+      - description: Crear o confirmar un usuario administrador con sudo antes de bloquear root.
+        command: sudo adduser <admin> && sudo usermod -aG sudo <admin>
+        requires_admin: true
+      - description: Fijar 'PermitRootLogin no'.
+        command: sudo sed -i -E 's/^#?\s*PermitRootLogin\s+.*/PermitRootLogin no/' /etc/ssh/sshd_config && grep -q '^PermitRootLogin no' /etc/ssh/sshd_config || echo 'PermitRootLogin no' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Crear o confirmar un usuario administrador con sudo antes de bloquear root.
+  verification:
+    description: PermitRootLogin debe ser 'no'.
+    command: sudo sshd -T | grep -i permitrootlogin
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-002
+  cis_ref: 5.2.12
+  title: SSH permite autenticación por contraseña
+  severity: medium
+  check:
+    path: /etc/ssh/sshd_config
+    paths: *id001
+    missing: skip
+    type: file_regex
+    pattern: ^\s*PasswordAuthentication\s+no\s*$
+    expect: present
+  risk: Las contraseñas por SSH son el blanco principal de ataques de fuerza bruta automatizados; las llaves son mucho más robustas. Antes de desactivarlas, asegúrese de tener una llave configurada.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar 'PasswordAuthentication no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+        command: sudo sed -i -E 's/^#?\s*PasswordAuthentication\s+.*/PasswordAuthentication no/' /etc/ssh/sshd_config && grep -qE '^PasswordAuthentication\b' /etc/ssh/sshd_config || echo 'PasswordAuthentication no' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar 'PasswordAuthentication no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+  verification:
+    description: Confirmar la configuración efectiva de SSH.
+    command: sudo sshd -T | grep -iE 'passwordauthentication'
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-003
+  cis_ref: 5.2.11
+  title: SSH permite contraseñas vacías
+  severity: high
+  check:
+    path: /etc/ssh/sshd_config
+    paths: *id001
+    missing: skip
+    type: file_regex
+    pattern: ^\s*PermitEmptyPasswords\s+yes
+    expect: absent
+  risk: Una cuenta sin contraseña podría iniciar sesión remotamente sin credenciales.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar 'PermitEmptyPasswords no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+        command: sudo sed -i -E 's/^#?\s*PermitEmptyPasswords\s+.*/PermitEmptyPasswords no/' /etc/ssh/sshd_config && grep -qE '^PermitEmptyPasswords\b' /etc/ssh/sshd_config || echo 'PermitEmptyPasswords no' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar 'PermitEmptyPasswords no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+  verification:
+    description: Confirmar la configuración efectiva de SSH.
+    command: sudo sshd -T | grep -iE 'permitemptypasswords'
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-004
+  cis_ref: 5.2.6
+  title: SSH permite reenvío X11
+  severity: low
+  check:
+    path: /etc/ssh/sshd_config
+    paths: *id001
+    missing: skip
+    type: file_regex
+    pattern: ^\s*X11Forwarding\s+yes
+    expect: absent
+  risk: El reenvío X11 amplía la superficie de ataque y no se necesita en servidores.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar 'X11Forwarding no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+        command: sudo sed -i -E 's/^#?\s*X11Forwarding\s+.*/X11Forwarding no/' /etc/ssh/sshd_config && grep -qE '^X11Forwarding\b' /etc/ssh/sshd_config || echo 'X11Forwarding no' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar 'X11Forwarding no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+  verification:
+    description: Confirmar la configuración efectiva de SSH.
+    command: sudo sshd -T | grep -iE 'x11forwarding'
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-005
+  cis_ref: 5.2.7
+  title: SSH sin límite bajo de intentos de autenticación
+  severity: low
+  check:
+    path: /etc/ssh/sshd_config
+    paths: *id001
+    missing: skip
+    type: file_regex
+    pattern: ^\s*MaxAuthTries\s+[1-4]\s*$
+    expect: present
+  risk: Sin un límite bajo, cada conexión permite probar muchas contraseñas o llaves.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar 'MaxAuthTries 4' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+        command: sudo sed -i -E 's/^#?\s*MaxAuthTries\s+.*/MaxAuthTries 4/' /etc/ssh/sshd_config && grep -qE '^MaxAuthTries\b' /etc/ssh/sshd_config || echo 'MaxAuthTries 4' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar 'MaxAuthTries 4' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+  verification:
+    description: Confirmar la configuración efectiva de SSH.
+    command: sudo sshd -T | grep -iE 'maxauthtries'
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-006
+  cis_ref: 5.2.4
+  title: SSH acepta el protocolo 1
+  severity: high
+  check:
+    path: /etc/ssh/sshd_config
+    paths: *id001
+    missing: skip
+    type: file_regex
+    pattern: ^\s*Protocol\s+.*1
+    expect: absent
+  risk: El protocolo SSH 1 tiene fallas criptográficas graves.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar 'Protocol 2' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+        command: sudo sed -i -E 's/^#?\s*Protocol\s+.*/Protocol 2/' /etc/ssh/sshd_config && grep -qE '^Protocol\b' /etc/ssh/sshd_config || echo 'Protocol 2' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar 'Protocol 2' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+  verification:
+    description: Confirmar la configuración efectiva de SSH.
+    command: sudo sshd -T | grep -iE 'protocol'
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-007
+  cis_ref: 5.2.13
+  title: SSH permite cifrados débiles
+  severity: medium
+  check:
+    path: /etc/ssh/sshd_config
+    paths: *id001
+    missing: skip
+    type: file_regex
+    pattern: ^\s*Ciphers\s+.*(3des|arcfour|blowfish|-cbc)
+    expect: absent
+  risk: Los cifrados CBC, 3DES, Blowfish o RC4 permiten ataques contra la confidencialidad de la sesión.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar 'Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes128-ctr' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+        command: sudo sed -i -E 's/^#?\s*Ciphers\s+.*/Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes128-ctr/' /etc/ssh/sshd_config && grep -qE '^Ciphers\b' /etc/ssh/sshd_config || echo 'Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes128-ctr' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar 'Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes128-ctr' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+  verification:
+    description: Confirmar la configuración efectiva de SSH.
+    command: sudo sshd -T | grep -iE 'ciphers'
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-008
+  cis_ref: 5.2.14
+  title: SSH permite MAC débiles
+  severity: low
+  check:
+    path: /etc/ssh/sshd_config
+    paths: *id001
+    missing: skip
+    type: file_regex
+    pattern: ^\s*MACs\s+.*(hmac-md5|hmac-sha1\b|umac-64@|hmac-ripemd)
+    expect: absent
+  risk: Los algoritmos MAC débiles reducen la integridad de la sesión.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar 'MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+        command: sudo sed -i -E 's/^#?\s*MACs\s+.*/MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com/' /etc/ssh/sshd_config && grep -qE '^MACs\b' /etc/ssh/sshd_config || echo 'MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar 'MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+  verification:
+    description: Confirmar la configuración efectiva de SSH.
+    command: sudo sshd -T | grep -iE 'macs'
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-009
+  cis_ref: 5.2.8
+  title: SSH permite autenticación basada en host
+  severity: medium
+  check:
+    path: /etc/ssh/sshd_config
+    paths: *id001
+    missing: skip
+    type: file_regex
+    pattern: ^\s*HostbasedAuthentication\s+yes
+    expect: absent
+  risk: La confianza basada en host permite acceso sin credenciales del usuario.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar 'HostbasedAuthentication no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+        command: sudo sed -i -E 's/^#?\s*HostbasedAuthentication\s+.*/HostbasedAuthentication no/' /etc/ssh/sshd_config && grep -qE '^HostbasedAuthentication\b' /etc/ssh/sshd_config || echo 'HostbasedAuthentication no' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar 'HostbasedAuthentication no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+  verification:
+    description: Confirmar la configuración efectiva de SSH.
+    command: sudo sshd -T | grep -iE 'hostbasedauthentication'
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-010
+  cis_ref: 5.2.9
+  title: SSH permite variables de entorno del usuario
+  severity: medium
+  check:
+    path: /etc/ssh/sshd_config
+    paths: *id001
+    missing: skip
+    type: file_regex
+    pattern: ^\s*PermitUserEnvironment\s+yes
+    expect: absent
+  risk: Permite a usuarios eludir restricciones (por ejemplo con LD_PRELOAD).
+  remediation:
+    linux:
+      steps:
+      - description: Fijar 'PermitUserEnvironment no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+        command: sudo sed -i -E 's/^#?\s*PermitUserEnvironment\s+.*/PermitUserEnvironment no/' /etc/ssh/sshd_config && grep -qE '^PermitUserEnvironment\b' /etc/ssh/sshd_config || echo 'PermitUserEnvironment no' | sudo tee -a /etc/ssh/sshd_config
+        requires_admin: true
+      - description: Validar la configuración y recargar SSH sin cortar sesiones abiertas.
+        command: sudo sshd -t && (sudo systemctl reload ssh 2>/dev/null || sudo systemctl reload sshd)
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar 'PermitUserEnvironment no' en /etc/ssh/sshd_config (y quitar valores contrarios en sshd_config.d).
+  verification:
+    description: Confirmar la configuración efectiva de SSH.
+    command: sudo sshd -T | grep -iE 'permituserenvironment'
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-011
+  cis_ref: 3.5.1
+  title: No hay firewall local activo
+  severity: high
+  check:
+    type: service_state
+    expect: enabled
+    values:
+    - ufw
+    - firewalld
+    - nftables
+    - iptables
+    - netfilter-persistent
+  risk: Sin firewall local, cualquier servicio que escuche en la red queda expuesto aunque no deba.
+  remediation:
+    debian:
+      steps:
+      - description: Instalar y configurar ufw permitiendo primero SSH.
+        command: sudo apt-get install -y ufw && sudo ufw allow OpenSSH
+        requires_admin: true
+      - description: Activar el firewall.
+        command: sudo ufw enable
+        requires_admin: true
+    rhel:
+      steps:
+      - description: Instalar y activar firewalld.
+        command: sudo {{.PkgMgr}} install -y firewalld && sudo systemctl enable --now firewalld
+        requires_admin: true
+      - description: Permitir SSH y los servicios necesarios.
+        command: sudo firewall-cmd --permanent --add-service=ssh && sudo firewall-cmd --reload
+        requires_admin: true
+    oracle:
+      steps:
+      - description: Instalar y activar firewalld.
+        command: sudo {{.PkgMgr}} install -y firewalld && sudo systemctl enable --now firewalld
+        requires_admin: true
+    amazon:
+      steps:
+      - description: Instalar y activar firewalld (o usar grupos de seguridad de AWS como capa adicional).
+        command: sudo {{.PkgMgr}} install -y firewalld && sudo systemctl enable --now firewalld
+        requires_admin: true
+    suse:
+      steps:
+      - description: Activar firewalld.
+        command: sudo zypper --non-interactive install firewalld && sudo systemctl enable --now firewalld
+        requires_admin: true
+    linux:
+      steps:
+      - description: Instalar y activar nftables con una política de entrada restrictiva.
+        command: sudo {{.Install}} nftables && sudo systemctl enable --now nftables
+        requires_admin: true
+    generic:
+      steps:
+      - description: Active un firewall local con política de entrada restrictiva.
+  verification:
+    description: Algún firewall debe estar habilitado.
+    command: sudo ufw status || sudo firewall-cmd --state || sudo nft list ruleset
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-012
+  cis_ref: 4.1.1.1
+  title: La auditoría del sistema (auditd) no está habilitada
+  severity: medium
+  check:
+    type: service_state
+    service: auditd
+    expect: enabled
+    missing: fail
+  risk: Sin auditd no queda registro forense de cambios de privilegios, accesos a archivos sensibles ni ejecución de comandos.
+  remediation:
+    debian:
+      steps:
+      - description: Instalar y habilitar auditd.
+        command: sudo apt-get install -y auditd audispd-plugins && sudo systemctl enable --now auditd
+        requires_admin: true
+    linux:
+      steps:
+      - description: Instalar y habilitar auditd.
+        command: sudo {{.Install}} audit && sudo systemctl enable --now auditd
+        requires_admin: true
+    generic:
+      steps:
+      - description: Instale y habilite auditd.
+  verification:
+    description: auditd debe estar activo.
+    command: systemctl is-enabled auditd && systemctl is-active auditd
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-013
+  cis_ref: 3.1.1
+  title: El reenvío de paquetes IP está activado
+  severity: low
+  check:
+    type: sysctl
+    key: net.ipv4.ip_forward
+    expect: '0'
+    missing: skip
+  risk: Un servidor que reenvía paquetes puede usarse como router para moverse entre redes. Ignore si el equipo es un router o host de contenedores.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar net.ipv4.ip_forward = 0 en caliente.
+        command: sudo sysctl -w net.ipv4.ip_forward=0
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'net.ipv4.ip_forward = 0' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar net.ipv4.ip_forward = 0 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl net.ipv4.ip_forward
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-014
+  cis_ref: 3.3.2
+  title: Se aceptan redirecciones ICMP
+  severity: medium
+  check:
+    type: sysctl
+    key: net.ipv4.conf.all.accept_redirects
+    expect: '0'
+    missing: skip
+  risk: Las redirecciones ICMP permiten a un atacante en la red alterar las rutas del equipo (MITM).
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar net.ipv4.conf.all.accept_redirects = 0 en caliente.
+        command: sudo sysctl -w net.ipv4.conf.all.accept_redirects=0
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'net.ipv4.conf.all.accept_redirects = 0' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar net.ipv4.conf.all.accept_redirects = 0 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl net.ipv4.conf.all.accept_redirects
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-015
+  cis_ref: 3.2.2
+  title: El equipo envía redirecciones ICMP
+  severity: low
+  check:
+    type: sysctl
+    key: net.ipv4.conf.all.send_redirects
+    expect: '0'
+    missing: skip
+  risk: Solo un router debería enviar redirecciones ICMP.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar net.ipv4.conf.all.send_redirects = 0 en caliente.
+        command: sudo sysctl -w net.ipv4.conf.all.send_redirects=0
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'net.ipv4.conf.all.send_redirects = 0' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar net.ipv4.conf.all.send_redirects = 0 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl net.ipv4.conf.all.send_redirects
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-016
+  cis_ref: 3.3.1
+  title: Se aceptan paquetes con enrutamiento de origen
+  severity: medium
+  check:
+    type: sysctl
+    key: net.ipv4.conf.all.accept_source_route
+    expect: '0'
+    missing: skip
+  risk: El enrutamiento de origen permite eludir controles de red.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar net.ipv4.conf.all.accept_source_route = 0 en caliente.
+        command: sudo sysctl -w net.ipv4.conf.all.accept_source_route=0
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'net.ipv4.conf.all.accept_source_route = 0' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar net.ipv4.conf.all.accept_source_route = 0 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl net.ipv4.conf.all.accept_source_route
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-017
+  cis_ref: 3.3.7
+  title: Filtro de ruta inversa desactivado
+  severity: low
+  check:
+    type: sysctl
+    key: net.ipv4.conf.all.rp_filter
+    expect: '1'
+    missing: skip
+    op: in
+    values:
+    - '1'
+    - '2'
+  risk: Sin rp_filter el equipo acepta paquetes con IP de origen falsificada.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar net.ipv4.conf.all.rp_filter = 1 en caliente.
+        command: sudo sysctl -w net.ipv4.conf.all.rp_filter=1
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'net.ipv4.conf.all.rp_filter = 1' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar net.ipv4.conf.all.rp_filter = 1 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl net.ipv4.conf.all.rp_filter
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-018
+  cis_ref: 3.3.8
+  title: Protección SYN cookies desactivada
+  severity: low
+  check:
+    type: sysctl
+    key: net.ipv4.tcp_syncookies
+    expect: '1'
+    missing: skip
+  risk: Sin SYN cookies el equipo es más vulnerable a inundaciones SYN.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar net.ipv4.tcp_syncookies = 1 en caliente.
+        command: sudo sysctl -w net.ipv4.tcp_syncookies=1
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'net.ipv4.tcp_syncookies = 1' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar net.ipv4.tcp_syncookies = 1 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl net.ipv4.tcp_syncookies
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-019
+  cis_ref: 3.3.5
+  title: Responde a ICMP de broadcast
+  severity: low
+  check:
+    type: sysctl
+    key: net.ipv4.icmp_echo_ignore_broadcasts
+    expect: '1'
+    missing: skip
+  risk: Responder a broadcasts permite usar el equipo en ataques de amplificación.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar net.ipv4.icmp_echo_ignore_broadcasts = 1 en caliente.
+        command: sudo sysctl -w net.ipv4.icmp_echo_ignore_broadcasts=1
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'net.ipv4.icmp_echo_ignore_broadcasts = 1' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar net.ipv4.icmp_echo_ignore_broadcasts = 1 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl net.ipv4.icmp_echo_ignore_broadcasts
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-020
+  cis_ref: 3.3.9
+  title: Se aceptan redirecciones ICMPv6
+  severity: low
+  check:
+    type: sysctl
+    key: net.ipv6.conf.all.accept_redirects
+    expect: '0'
+    missing: skip
+  risk: Igual que en IPv4, las redirecciones IPv6 permiten alterar rutas.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar net.ipv6.conf.all.accept_redirects = 0 en caliente.
+        command: sudo sysctl -w net.ipv6.conf.all.accept_redirects=0
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'net.ipv6.conf.all.accept_redirects = 0' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar net.ipv6.conf.all.accept_redirects = 0 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl net.ipv6.conf.all.accept_redirects
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-021
+  cis_ref: 1.5.2
+  title: ASLR no está completamente activado
+  severity: high
+  check:
+    type: sysctl
+    key: kernel.randomize_va_space
+    expect: '2'
+    missing: skip
+  risk: Sin aleatorización completa de memoria, explotar fallos de memoria es mucho más fácil.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar kernel.randomize_va_space = 2 en caliente.
+        command: sudo sysctl -w kernel.randomize_va_space=2
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'kernel.randomize_va_space = 2' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar kernel.randomize_va_space = 2 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl kernel.randomize_va_space
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-022
+  cis_ref: 1.5.1
+  title: Programas setuid pueden generar volcados de memoria
+  severity: low
+  check:
+    type: sysctl
+    key: fs.suid_dumpable
+    expect: '0'
+    missing: skip
+  risk: Los volcados de procesos privilegiados pueden contener secretos.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar fs.suid_dumpable = 0 en caliente.
+        command: sudo sysctl -w fs.suid_dumpable=0
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'fs.suid_dumpable = 0' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar fs.suid_dumpable = 0 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl fs.suid_dumpable
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-023
+  cis_ref: ''
+  title: dmesg legible por cualquier usuario
+  severity: low
+  check:
+    type: sysctl
+    key: kernel.dmesg_restrict
+    expect: '1'
+    missing: skip
+  risk: Los mensajes del kernel filtran direcciones e información útil para exploits locales.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar kernel.dmesg_restrict = 1 en caliente.
+        command: sudo sysctl -w kernel.dmesg_restrict=1
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'kernel.dmesg_restrict = 1' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar kernel.dmesg_restrict = 1 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl kernel.dmesg_restrict
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-024
+  cis_ref: ''
+  title: Direcciones del kernel expuestas
+  severity: low
+  check:
+    type: sysctl
+    key: kernel.kptr_restrict
+    expect: '1'
+    missing: skip
+    op: ge
+  risk: Exponer punteros del kernel facilita eludir KASLR.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar kernel.kptr_restrict = 1 en caliente.
+        command: sudo sysctl -w kernel.kptr_restrict=1
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'kernel.kptr_restrict = 1' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar kernel.kptr_restrict = 1 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl kernel.kptr_restrict
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-025
+  cis_ref: ''
+  title: Protección de enlaces simbólicos desactivada
+  severity: medium
+  check:
+    type: sysctl
+    key: fs.protected_symlinks
+    expect: '1'
+    missing: skip
+  risk: Sin esta protección son posibles ataques de enlaces simbólicos en directorios compartidos como /tmp.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar fs.protected_symlinks = 1 en caliente.
+        command: sudo sysctl -w fs.protected_symlinks=1
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'fs.protected_symlinks = 1' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar fs.protected_symlinks = 1 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl fs.protected_symlinks
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-026
+  cis_ref: ''
+  title: Protección de enlaces duros desactivada
+  severity: medium
+  check:
+    type: sysctl
+    key: fs.protected_hardlinks
+    expect: '1'
+    missing: skip
+  risk: Sin esta protección un usuario puede crear enlaces a archivos privilegiados.
+  remediation:
+    linux:
+      steps:
+      - description: Aplicar fs.protected_hardlinks = 1 en caliente.
+        command: sudo sysctl -w fs.protected_hardlinks=1
+        requires_admin: true
+      - description: Hacerlo persistente tras reinicios.
+        command: echo 'fs.protected_hardlinks = 1' | sudo tee /etc/sysctl.d/60-server-analytic.conf -a && sudo sysctl --system
+        requires_admin: true
+    generic:
+      steps:
+      - description: Aplicar fs.protected_hardlinks = 1 en caliente.
+  verification:
+    description: Confirmar el valor en ejecución.
+    command: sysctl fs.protected_hardlinks
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-027
+  cis_ref: 1.1.2
+  title: /tmp sin opciones nodev, nosuid y noexec
+  severity: low
+  check:
+    type: mount_option
+    mount: /tmp
+    options:
+    - nodev
+    - nosuid
+    - noexec
+    missing: fail
+  risk: Un /tmp que permite ejecutar binarios o setuid es el lugar favorito para dejar y lanzar malware.
+  remediation:
+    linux:
+      steps:
+      - description: Montar /tmp como tmpfs con opciones seguras (systemd).
+        command: sudo systemctl enable tmp.mount 2>/dev/null; echo 'tmpfs /tmp tmpfs defaults,rw,nosuid,nodev,noexec,relatime 0 0' | sudo tee -a /etc/fstab
+        requires_admin: true
+      - description: Remontar sin reiniciar.
+        command: sudo mount -o remount,nodev,nosuid,noexec /tmp
+        requires_admin: true
+        notes: 'Algunas herramientas de instalación necesitan exec en /tmp: pruébelo antes en un entorno de staging.'
+    generic:
+      steps:
+      - description: Montar /tmp como tmpfs con opciones seguras (systemd).
+  verification:
+    description: Confirmar las opciones de montaje.
+    command: findmnt -no OPTIONS /tmp
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-028
+  cis_ref: 1.1.8
+  title: /dev/shm sin opciones nodev, nosuid y noexec
+  severity: low
+  check:
+    type: mount_option
+    mount: /dev/shm
+    options:
+    - nodev
+    - nosuid
+    - noexec
+  risk: La memoria compartida ejecutable permite ejecutar malware sin tocar el disco.
+  remediation:
+    linux:
+      steps:
+      - description: Agregar opciones seguras a /dev/shm en fstab y remontar.
+        command: echo 'tmpfs /dev/shm tmpfs defaults,nodev,nosuid,noexec 0 0' | sudo tee -a /etc/fstab && sudo mount -o remount,nodev,nosuid,noexec /dev/shm
+        requires_admin: true
+    generic:
+      steps:
+      - description: Agregar opciones seguras a /dev/shm en fstab y remontar.
+  verification:
+    description: Confirmar las opciones de montaje.
+    command: findmnt -no OPTIONS /dev/shm
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-029
+  cis_ref: 2.2.18
+  title: Servidor Telnet instalado
+  severity: high
+  check:
+    type: package_absent
+    packages:
+    - telnetd
+    - telnet-server
+    - inetutils-telnetd
+    - telnetd-ssl
+  risk: Telnet transmite credenciales en texto plano.
+  remediation:
+    linux:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+        command: sudo {{.Remove}} {{.Target}}
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+  verification:
+    description: El paquete no debe estar instalado.
+    command: dpkg -l {{.Target}} 2>/dev/null || rpm -q {{.Target}}
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-030
+  cis_ref: 2.3.2
+  title: Servicios rsh/rlogin instalados
+  severity: high
+  check:
+    type: package_absent
+    packages:
+    - rsh-server
+    - rsh-redone-server
+    - rlogin
+  risk: rsh y rlogin no cifran y confían en la dirección de origen.
+  remediation:
+    linux:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+        command: sudo {{.Remove}} {{.Target}}
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+  verification:
+    description: El paquete no debe estar instalado.
+    command: dpkg -l {{.Target}} 2>/dev/null || rpm -q {{.Target}}
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-031
+  cis_ref: 2.2.9
+  title: Servidor TFTP instalado
+  severity: medium
+  check:
+    type: package_absent
+    packages:
+    - tftpd
+    - tftp-server
+    - tftpd-hpa
+    - atftpd
+  risk: TFTP no tiene autenticación.
+  remediation:
+    linux:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+        command: sudo {{.Remove}} {{.Target}}
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+  verification:
+    description: El paquete no debe estar instalado.
+    command: dpkg -l {{.Target}} 2>/dev/null || rpm -q {{.Target}}
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-032
+  cis_ref: 2.1.1
+  title: Superservidor inetd/xinetd instalado
+  severity: medium
+  check:
+    type: package_absent
+    packages:
+    - xinetd
+    - openbsd-inetd
+    - inetutils-inetd
+  risk: inetd/xinetd suele activar servicios heredados inseguros.
+  remediation:
+    linux:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+        command: sudo {{.Remove}} {{.Target}}
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+  verification:
+    description: El paquete no debe estar instalado.
+    command: dpkg -l {{.Target}} 2>/dev/null || rpm -q {{.Target}}
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-033
+  cis_ref: 2.3.1
+  title: Servicios NIS instalados
+  severity: medium
+  check:
+    type: package_absent
+    packages:
+    - nis
+    - ypserv
+    - ypbind
+  risk: NIS distribuye información de cuentas sin cifrar.
+  remediation:
+    linux:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+        command: sudo {{.Remove}} {{.Target}}
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+  verification:
+    description: El paquete no debe estar instalado.
+    command: dpkg -l {{.Target}} 2>/dev/null || rpm -q {{.Target}}
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-034
+  cis_ref: 2.2.8
+  title: Servidor FTP instalado
+  severity: medium
+  check:
+    type: package_absent
+    packages:
+    - vsftpd
+    - proftpd-basic
+    - proftpd
+    - pure-ftpd
+  risk: FTP transmite credenciales y datos en texto plano; use SFTP.
+  remediation:
+    linux:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+        command: sudo {{.Remove}} {{.Target}}
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+  verification:
+    description: El paquete no debe estar instalado.
+    command: dpkg -l {{.Target}} 2>/dev/null || rpm -q {{.Target}}
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-035
+  cis_ref: 2.3.3
+  title: Servicio talk instalado
+  severity: low
+  check:
+    type: package_absent
+    packages:
+    - talkd
+    - talk-server
+    - inetutils-talkd
+  risk: talk es un servicio heredado sin cifrado.
+  remediation:
+    linux:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+        command: sudo {{.Remove}} {{.Target}}
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desinstalar el paquete inseguro (confirme antes que no se usa).
+  verification:
+    description: El paquete no debe estar instalado.
+    command: dpkg -l {{.Target}} 2>/dev/null || rpm -q {{.Target}}
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-036
+  cis_ref: 2.2.3
+  title: Avahi (mDNS) habilitado
+  severity: low
+  check:
+    type: service_state
+    service: avahi-daemon
+    expect: disabled
+  risk: Avahi anuncia servicios en la red local; no se necesita en servidores.
+  remediation:
+    linux:
+      steps:
+      - description: Deshabilitar Avahi.
+        command: sudo systemctl disable --now avahi-daemon.socket avahi-daemon.service
+        requires_admin: true
+    generic:
+      steps:
+      - description: Deshabilitar Avahi.
+  verification:
+    description: Avahi debe estar deshabilitado.
+    command: systemctl is-enabled avahi-daemon
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-037
+  cis_ref: 2.2.4
+  title: Servidor de impresión CUPS habilitado
+  severity: low
+  check:
+    type: service_state
+    service: cups
+    expect: disabled
+  risk: CUPS no se necesita en servidores y ha tenido vulnerabilidades remotas.
+  remediation:
+    linux:
+      steps:
+      - description: Deshabilitar CUPS.
+        command: sudo systemctl disable --now cups.socket cups.service cups-browsed.service
+        requires_admin: true
+    generic:
+      steps:
+      - description: Deshabilitar CUPS.
+  verification:
+    description: CUPS debe estar deshabilitado.
+    command: systemctl is-enabled cups
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-038
+  cis_ref: 6.1.2
+  title: /etc/passwd con permisos inseguros
+  severity: medium
+  check:
+    type: file_perm
+    path: /etc/passwd
+    max_mode: '0644'
+    owner: root
+    missing: skip
+  risk: Si /etc/passwd es modificable por otros usuarios, pueden crearse cuentas privilegiadas.
+  remediation:
+    linux:
+      steps:
+      - description: Corregir dueño y permisos de /etc/passwd.
+        command: sudo chown root:root /etc/passwd && sudo chmod 0644 /etc/passwd
+        requires_admin: true
+    generic:
+      steps:
+      - description: Corregir dueño y permisos de /etc/passwd.
+  verification:
+    description: Confirmar permisos.
+    command: stat -c '%a %U:%G %n' /etc/passwd
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-039
+  cis_ref: 6.1.4
+  title: /etc/shadow con permisos inseguros
+  severity: high
+  check:
+    type: file_perm
+    path: /etc/shadow
+    max_mode: '0640'
+    owner: root
+    missing: skip
+  risk: '/etc/shadow contiene los hashes de contraseñas: si es legible permite crackearlas sin conexión.'
+  remediation:
+    linux:
+      steps:
+      - description: Corregir dueño y permisos de /etc/shadow.
+        command: sudo chown root:root /etc/shadow && sudo chmod 0640 /etc/shadow
+        requires_admin: true
+    generic:
+      steps:
+      - description: Corregir dueño y permisos de /etc/shadow.
+  verification:
+    description: Confirmar permisos.
+    command: stat -c '%a %U:%G %n' /etc/shadow
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-040
+  cis_ref: 6.1.6
+  title: /etc/group con permisos inseguros
+  severity: medium
+  check:
+    type: file_perm
+    path: /etc/group
+    max_mode: '0644'
+    owner: root
+    missing: skip
+  risk: Si /etc/group es modificable, un usuario puede agregarse a grupos privilegiados.
+  remediation:
+    linux:
+      steps:
+      - description: Corregir dueño y permisos de /etc/group.
+        command: sudo chown root:root /etc/group && sudo chmod 0644 /etc/group
+        requires_admin: true
+    generic:
+      steps:
+      - description: Corregir dueño y permisos de /etc/group.
+  verification:
+    description: Confirmar permisos.
+    command: stat -c '%a %U:%G %n' /etc/group
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-041
+  cis_ref: 6.1.8
+  title: /etc/gshadow con permisos inseguros
+  severity: medium
+  check:
+    type: file_perm
+    path: /etc/gshadow
+    max_mode: '0640'
+    owner: root
+    missing: skip
+  risk: /etc/gshadow contiene contraseñas de grupos.
+  remediation:
+    linux:
+      steps:
+      - description: Corregir dueño y permisos de /etc/gshadow.
+        command: sudo chown root:root /etc/gshadow && sudo chmod 0640 /etc/gshadow
+        requires_admin: true
+    generic:
+      steps:
+      - description: Corregir dueño y permisos de /etc/gshadow.
+  verification:
+    description: Confirmar permisos.
+    command: stat -c '%a %U:%G %n' /etc/gshadow
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-042
+  cis_ref: 5.2.1
+  title: sshd_config con permisos inseguros
+  severity: medium
+  check:
+    type: file_perm
+    path: /etc/ssh/sshd_config
+    max_mode: '0600'
+    owner: root
+    missing: skip
+  risk: La configuración de SSH no debe ser legible ni modificable por otros usuarios.
+  remediation:
+    linux:
+      steps:
+      - description: Corregir dueño y permisos de /etc/ssh/sshd_config.
+        command: sudo chown root:root /etc/ssh/sshd_config && sudo chmod 0600 /etc/ssh/sshd_config
+        requires_admin: true
+    generic:
+      steps:
+      - description: Corregir dueño y permisos de /etc/ssh/sshd_config.
+  verification:
+    description: Confirmar permisos.
+    command: stat -c '%a %U:%G %n' /etc/ssh/sshd_config
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-043
+  cis_ref: 5.1.2
+  title: /etc/crontab con permisos inseguros
+  severity: low
+  check:
+    type: file_perm
+    path: /etc/crontab
+    max_mode: '0600'
+    owner: root
+    missing: skip
+  risk: Un crontab de sistema legible o modificable facilita la persistencia de un atacante.
+  remediation:
+    linux:
+      steps:
+      - description: Corregir dueño y permisos de /etc/crontab.
+        command: sudo chown root:root /etc/crontab && sudo chmod 0600 /etc/crontab
+        requires_admin: true
+    generic:
+      steps:
+      - description: Corregir dueño y permisos de /etc/crontab.
+  verification:
+    description: Confirmar permisos.
+    command: stat -c '%a %U:%G %n' /etc/crontab
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-044
+  cis_ref: 1.4.1
+  title: Configuración del gestor de arranque con permisos inseguros
+  severity: low
+  check:
+    type: file_perm
+    path: /boot/grub/grub.cfg
+    max_mode: '0600'
+    owner: root
+    missing: skip
+  risk: La configuración de GRUB puede revelar parámetros y, si es modificable, permitir arrancar sin seguridad.
+  remediation:
+    linux:
+      steps:
+      - description: Corregir dueño y permisos de /boot/grub/grub.cfg.
+        command: sudo chown root:root /boot/grub/grub.cfg && sudo chmod 0600 /boot/grub/grub.cfg
+        requires_admin: true
+    generic:
+      steps:
+      - description: Corregir dueño y permisos de /boot/grub/grub.cfg.
+  verification:
+    description: Confirmar permisos.
+    command: stat -c '%a %U:%G %n' /boot/grub/grub.cfg
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-045
+  cis_ref: 5.5.1.1
+  title: Las contraseñas no caducan (PASS_MAX_DAYS > 365)
+  severity: low
+  check:
+    type: file_regex
+    path: /etc/login.defs
+    pattern: ^\s*PASS_MAX_DAYS\s+([1-9]|[1-9][0-9]|[12][0-9][0-9]|3[0-5][0-9]|36[0-5])\s*$
+    expect: present
+    missing: skip
+  risk: Contraseñas que nunca caducan aumentan el impacto de credenciales filtradas.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar PASS_MAX_DAYS en /etc/login.defs (aplica a cuentas nuevas).
+        command: sudo sed -i -E 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS 365/' /etc/login.defs
+        requires_admin: true
+      - description: Aplicarlo a las cuentas existentes.
+        command: sudo chage --maxdays 365 <usuario>
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar PASS_MAX_DAYS en /etc/login.defs (aplica a cuentas nuevas).
+  verification:
+    description: Confirmar el valor.
+    command: grep ^PASS_MAX_DAYS /etc/login.defs
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-046
+  cis_ref: 5.5.4
+  title: UMASK por defecto permisiva
+  severity: low
+  check:
+    type: file_regex
+    path: /etc/login.defs
+    pattern: ^\s*UMASK\s+0?[0-7]?[2-7][7]\s*$
+    expect: present
+    missing: skip
+  risk: Una umask permisiva crea archivos legibles por todos los usuarios.
+  remediation:
+    linux:
+      steps:
+      - description: Fijar UMASK 027 en /etc/login.defs.
+        command: sudo sed -i -E 's/^UMASK.*/UMASK 027/' /etc/login.defs
+        requires_admin: true
+    generic:
+      steps:
+      - description: Fijar UMASK 027 en /etc/login.defs.
+  verification:
+    description: Confirmar el valor.
+    command: grep ^UMASK /etc/login.defs
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-047
+  cis_ref: 1.5.1
+  title: Volcados de memoria (core dumps) no restringidos
+  severity: low
+  check:
+    type: file_regex
+    path: /etc/security/limits.conf
+    paths:
+    - /etc/security/limits.d/*.conf
+    pattern: ^\s*\*\s+hard\s+core\s+0\s*$
+    expect: present
+    missing: skip
+  risk: Los volcados de memoria pueden contener contraseñas y llaves.
+  remediation:
+    linux:
+      steps:
+      - description: Restringir core dumps para todos los usuarios.
+        command: echo '* hard core 0' | sudo tee /etc/security/limits.d/60-server-analytic.conf
+        requires_admin: true
+    generic:
+      steps:
+      - description: Restringir core dumps para todos los usuarios.
+  verification:
+    description: Confirmar el límite.
+    command: grep -r 'hard core' /etc/security/limits.conf /etc/security/limits.d/
+  applies_to:
+    os_family: linux
+- id: SA-HARD-LNX-048
+  cis_ref: 2.1.1.1
+  title: No hay sincronización horaria activa
+  severity: low
+  check:
+    type: service_state
+    expect: enabled
+    values:
+    - chrony
+    - chronyd
+    - systemd-timesyncd
+    - ntp
+    - ntpd
+  risk: Sin hora sincronizada, los registros pierden valor forense y fallan validaciones de certificados.
+  remediation:
+    debian:
+      steps:
+      - description: Instalar y habilitar chrony.
+        command: sudo apt-get install -y chrony && sudo systemctl enable --now chrony
+        requires_admin: true
+    linux:
+      steps:
+      - description: Instalar y habilitar chrony.
+        command: sudo {{.Install}} chrony && sudo systemctl enable --now chronyd
+        requires_admin: true
+    generic:
+      steps:
+      - description: Habilite un servicio de sincronización horaria.
+  verification:
+    description: Confirmar la sincronización.
+    command: timedatectl status | grep -i synchronized
+  applies_to:
+    os_family: linux

@@ -1,0 +1,20 @@
+[
+  {
+    "Key": "dep:PyPI:sa-demo-py:/Users/u/proj/.venv/Lib/site-packages/sa_demo_py-1.0.0.dist-info/METADATA",
+    "Title": "Actualizar sa-demo-py a 1.1.0 en /Users/u/proj/.venv",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Actualizar sa-demo-py a 1.1.0 o posterior en el entorno C:\\Users\\u\\proj\\.venv, con su propio intérprete. $ & \"C:\\Users\\u\\proj\\.venv\\Scripts\\python.exe\" -m pip install --upgrade \"sa-demo-py>=1.1.0\""
+    ],
+    "Verification": "\"Version\" debe ser 1.1.0 o posterior (mismo intérprete que el paso). $ & \"C:\\Users\\u\\proj\\.venv\\Scripts\\python.exe\" -m pip show sa-demo-py"
+  },
+  {
+    "Key": "dep:PyPI:sa-demo-py:/Program Files/Python312/Lib/site-packages/sa_demo_py-1.0.0.dist-info/METADATA",
+    "Title": "Actualizar sa-demo-py a 1.1.0 en /Program Files/Python312",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Actualizar sa-demo-py a 1.1.0 o posterior en el entorno C:\\Program Files\\Python312, con su propio intérprete. $ & \"C:\\Program Files\\Python312\\python.exe\" -m pip install --upgrade \"sa-demo-py>=1.1.0\""
+    ],
+    "Verification": "\"Version\" debe ser 1.1.0 o posterior (mismo intérprete que el paso). $ & \"C:\\Program Files\\Python312\\python.exe\" -m pip show sa-demo-py"
+  }
+]

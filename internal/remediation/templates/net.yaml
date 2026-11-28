@@ -1,0 +1,107 @@
+- rule_id: SA-NET-EXP-001
+  risk: "El servicio {{.Process}} escucha en {{.Address}}:{{.Port}}/{{.Proto}}, accesible desde la red. Todo servicio expuesto amplía la superficie de ataque; si no necesita acceso remoto debe limitarse a localhost o filtrarse."
+  verification:
+    description: "El puerto {{.Port}} ya no debe escuchar en todas las interfaces, o debe estar filtrado por el firewall."
+  variants:
+    linux:
+      steps:
+        - description: "Confirmar qué servicio usa el puerto y si necesita acceso desde la red."
+          command: "sudo ss -ltnup 'sport = :{{.Port}}'"
+          requires_admin: true
+        - description: "Si no necesita acceso remoto, configurarlo para escuchar solo en 127.0.0.1 (opción bind/listen del servicio) y reiniciarlo."
+          requires_admin: true
+        - description: "Si debe ser accesible, restringir el origen con el firewall (ejemplo con ufw; adapte a firewalld/nftables)."
+          command: "sudo ufw allow from <red-autorizada> to any port {{.Port}} proto {{.Proto}} && sudo ufw deny {{.Port}}/{{.Proto}}"
+          requires_admin: true
+      verification:
+        description: "El puerto no aparece escuchando en 0.0.0.0/:: o el firewall lo filtra."
+        command: "sudo ss -ltnup 'sport = :{{.Port}}'"
+    rhel:
+      steps:
+        - description: "Confirmar qué servicio usa el puerto y si necesita acceso desde la red."
+          command: "sudo ss -ltnup 'sport = :{{.Port}}'"
+          requires_admin: true
+        - description: "Si no necesita acceso remoto, configurarlo para escuchar solo en 127.0.0.1 y reiniciarlo."
+          requires_admin: true
+        - description: "Si debe ser accesible, restringir el origen con firewalld."
+          command: "sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=<red-autorizada> port port={{.Port}} protocol={{.Proto}} accept' && sudo firewall-cmd --reload"
+          requires_admin: true
+      verification:
+        description: "El puerto no aparece escuchando en 0.0.0.0/:: o firewalld lo filtra."
+        command: "sudo ss -ltnup 'sport = :{{.Port}}'; sudo firewall-cmd --list-all"
+    windows:
+      steps:
+        - description: "Identificar el proceso dueño del puerto."
+          command: "Get-NetTCPConnection -LocalPort {{.Port}} -State Listen | Select-Object LocalAddress,OwningProcess"
+          requires_admin: true
+        - description: "Si no necesita acceso remoto, detener/deshabilitar el servicio o limitarlo a localhost."
+          requires_admin: true
+        - description: "Si debe ser accesible, crear una regla de firewall que permita solo redes autorizadas."
+          command: "New-NetFirewallRule -DisplayName 'SA restringir {{.Port}}' -Direction Inbound -LocalPort {{.Port}} -Protocol {{.Proto}} -RemoteAddress <red-autorizada> -Action Allow"
+          requires_admin: true
+      verification:
+        description: "El puerto no escucha en 0.0.0.0 o la regla de firewall está activa."
+        command: "Get-NetTCPConnection -LocalPort {{.Port}} -State Listen"
+    darwin:
+      steps:
+        - description: "Identificar el proceso dueño del puerto."
+          command: "sudo lsof -nP -i :{{.Port}}"
+          requires_admin: true
+        - description: "Si no necesita acceso remoto, desactivar el servicio (Configuración > General > Compartir) o limitarlo a localhost."
+      verification:
+        description: "El puerto ya no escucha en todas las interfaces."
+        command: "sudo lsof -nP -iTCP:{{.Port}} -sTCP:LISTEN"
+    generic:
+      steps:
+        - description: "Limite el servicio del puerto {{.Port}} a localhost o filtre el acceso con el firewall."
+- rule_id: SA-NET-EXP-002
+  risk: "{{.Service}} ({{.Process}}) escucha en {{.Address}}:{{.Port}} y es accesible desde la red. Este tipo de servicio es un objetivo frecuente de ataques automatizados (acceso sin autenticación, fuerza bruta o explotación remota)."
+  verification:
+    description: "{{.Service}} solo debe ser accesible desde localhost o redes autorizadas."
+  variants:
+    linux:
+      steps:
+        - description: "Limitar {{.Service}} a 127.0.0.1 en su configuración (bind/listen_addresses/bind-address) y reiniciarlo."
+          requires_admin: true
+        - description: "Bloquear el puerto {{.Port}} en el firewall para orígenes no autorizados."
+          command: "sudo ufw deny {{.Port}}/{{.Proto}}"
+          requires_admin: true
+        - description: "Asegurar autenticación fuerte y TLS en el servicio si debe ser remoto."
+      verification:
+        description: "El puerto {{.Port}} no escucha en 0.0.0.0/:: o está filtrado."
+        command: "sudo ss -ltnup 'sport = :{{.Port}}'"
+    rhel:
+      steps:
+        - description: "Limitar {{.Service}} a 127.0.0.1 en su configuración y reiniciarlo."
+          requires_admin: true
+        - description: "Quitar el puerto de la zona pública de firewalld."
+          command: "sudo firewall-cmd --permanent --remove-port={{.Port}}/{{.Proto}} && sudo firewall-cmd --reload"
+          requires_admin: true
+      verification:
+        description: "El puerto {{.Port}} no escucha en 0.0.0.0/:: o está filtrado."
+        command: "sudo ss -ltnup 'sport = :{{.Port}}'"
+    windows:
+      steps:
+        - description: "Si {{.Service}} no debe ser remoto, bloquear el puerto en el firewall de Windows."
+          command: "New-NetFirewallRule -DisplayName 'SA bloquear {{.Port}}' -Direction Inbound -LocalPort {{.Port}} -Protocol {{.Proto}} -Action Block"
+          requires_admin: true
+        - description: "Si debe ser remoto, restringir RemoteAddress a redes autorizadas y exigir autenticación fuerte."
+          requires_admin: true
+      verification:
+        description: "La regla de bloqueo está activa o el servicio no escucha."
+        command: "Get-NetTCPConnection -LocalPort {{.Port}} -State Listen"
+    darwin:
+      steps:
+        - description: "Limitar {{.Service}} a 127.0.0.1 en su configuración y reiniciarlo."
+      verification:
+        description: "El puerto ya no escucha en todas las interfaces."
+        command: "sudo lsof -nP -iTCP:{{.Port}} -sTCP:LISTEN"
+    generic:
+      steps:
+        - description: "Limite {{.Service}} a localhost y filtre el puerto {{.Port}}."
+- rule_id: SA-NET-LOC-001
+  risk: "Servicio escuchando solo en loopback."
+  variants:
+    generic:
+      steps:
+        - description: "Sin acción requerida. Revise periódicamente que el servicio siga siendo necesario."

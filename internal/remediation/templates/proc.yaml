@@ -1,0 +1,299 @@
+- rule_id: SA-PROC-SUS-001
+  risk: "El proceso {{.Name}} (pid {{.PID}}) ejecuta {{.Exe}}, que no pertenece a ningún paquete del sistema. Puede ser software legítimo instalado a mano o un programa malicioso."
+  verification:
+    description: "Tras investigar y, si corresponde, eliminar la amenaza, volver a analizar: el proceso no debe aparecer."
+  variants:
+    linux:
+      steps:
+        - description: "Recolectar evidencia ANTES de detener el proceso (ejecutable, línea de comandos, conexiones y archivos abiertos)."
+          command: "sudo ls -l /proc/{{.PID}}/exe; sudo cat /proc/{{.PID}}/cmdline | tr '\\0' ' '; sudo ss -tnp | grep 'pid={{.PID}},'; sudo ls -l /proc/{{.PID}}/fd"
+          requires_admin: true
+        - description: "Copiar el binario (aunque esté borrado) para análisis forense."
+          command: "sudo cp /proc/{{.PID}}/exe /root/evidencia-{{.PID}}.bin && sha256sum /root/evidencia-{{.PID}}.bin"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo de la red, detener el proceso y escalar a respuesta a incidentes."
+          command: "sudo kill -STOP {{.PID}}  # congelar; luego: sudo kill -9 {{.PID}}"
+          requires_admin: true
+          notes: "No reinicie el equipo antes de recolectar evidencia: se pierde la memoria del proceso."
+        - description: "Buscar cómo se inició (persistencia: cron, systemd, perfiles de shell) y eliminarlo."
+      verification:
+        description: "El proceso ya no existe y no reaparece tras un reinicio."
+        command: "ps -p {{.PID}} -o pid,cmd || echo 'proceso terminado'"
+    windows:
+      steps:
+        - description: "Recolectar evidencia: ruta, línea de comandos, proceso padre y conexiones."
+          command: "Get-CimInstance Win32_Process -Filter 'ProcessId={{.PID}}' | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine; Get-NetTCPConnection -OwningProcess {{.PID}}"
+          requires_admin: true
+        - description: "Calcular el hash del ejecutable y analizarlo con Microsoft Defender."
+          command: "Get-FileHash '{{.Exe}}' -Algorithm SHA256; Start-MpScan -ScanType CustomScan -ScanPath '{{.Exe}}'"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y escalar a respuesta a incidentes."
+          command: "Stop-Process -Id {{.PID}} -Force"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "Get-Process -Id {{.PID}} -ErrorAction SilentlyContinue"
+    darwin:
+      steps:
+        - description: "Recolectar evidencia: ruta, argumentos y conexiones."
+          command: "ps -p {{.PID}} -o pid,ppid,user,command; sudo lsof -p {{.PID}}"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y revisar LaunchAgents/LaunchDaemons."
+          command: "sudo kill -9 {{.PID}}"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "ps -p {{.PID}} || echo 'proceso terminado'"
+    generic:
+      steps:
+        - description: "Investigue el proceso {{.PID}} ({{.Exe}}), recolecte evidencia y elimínelo si es malicioso."
+
+- rule_id: SA-PROC-SUS-002
+  risk: "El proceso {{.Name}} (pid {{.PID}}) se ejecuta desde una ruta temporal ({{.Exe}}), una técnica común de malware y mineros."
+  verification:
+    description: "Tras investigar y, si corresponde, eliminar la amenaza, volver a analizar: el proceso no debe aparecer."
+  variants:
+    linux:
+      steps:
+        - description: "Recolectar evidencia ANTES de detener el proceso (ejecutable, línea de comandos, conexiones y archivos abiertos)."
+          command: "sudo ls -l /proc/{{.PID}}/exe; sudo cat /proc/{{.PID}}/cmdline | tr '\\0' ' '; sudo ss -tnp | grep 'pid={{.PID}},'; sudo ls -l /proc/{{.PID}}/fd"
+          requires_admin: true
+        - description: "Copiar el binario (aunque esté borrado) para análisis forense."
+          command: "sudo cp /proc/{{.PID}}/exe /root/evidencia-{{.PID}}.bin && sha256sum /root/evidencia-{{.PID}}.bin"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo de la red, detener el proceso y escalar a respuesta a incidentes."
+          command: "sudo kill -STOP {{.PID}}  # congelar; luego: sudo kill -9 {{.PID}}"
+          requires_admin: true
+          notes: "No reinicie el equipo antes de recolectar evidencia: se pierde la memoria del proceso."
+        - description: "Buscar cómo se inició (persistencia: cron, systemd, perfiles de shell) y eliminarlo."
+      verification:
+        description: "El proceso ya no existe y no reaparece tras un reinicio."
+        command: "ps -p {{.PID}} -o pid,cmd || echo 'proceso terminado'"
+    windows:
+      steps:
+        - description: "Recolectar evidencia: ruta, línea de comandos, proceso padre y conexiones."
+          command: "Get-CimInstance Win32_Process -Filter 'ProcessId={{.PID}}' | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine; Get-NetTCPConnection -OwningProcess {{.PID}}"
+          requires_admin: true
+        - description: "Calcular el hash del ejecutable y analizarlo con Microsoft Defender."
+          command: "Get-FileHash '{{.Exe}}' -Algorithm SHA256; Start-MpScan -ScanType CustomScan -ScanPath '{{.Exe}}'"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y escalar a respuesta a incidentes."
+          command: "Stop-Process -Id {{.PID}} -Force"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "Get-Process -Id {{.PID}} -ErrorAction SilentlyContinue"
+    darwin:
+      steps:
+        - description: "Recolectar evidencia: ruta, argumentos y conexiones."
+          command: "ps -p {{.PID}} -o pid,ppid,user,command; sudo lsof -p {{.PID}}"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y revisar LaunchAgents/LaunchDaemons."
+          command: "sudo kill -9 {{.PID}}"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "ps -p {{.PID}} || echo 'proceso terminado'"
+    generic:
+      steps:
+        - description: "Investigue el proceso {{.PID}} ({{.Exe}}), recolecte evidencia y elimínelo si es malicioso."
+
+- rule_id: SA-PROC-SUS-003
+  risk: "El proceso {{.Name}} (pid {{.PID}}) sigue ejecutándose aunque su binario {{.Exe}} fue borrado: técnica típica para ocultar malware."
+  verification:
+    description: "Tras investigar y, si corresponde, eliminar la amenaza, volver a analizar: el proceso no debe aparecer."
+  variants:
+    linux:
+      steps:
+        - description: "Recolectar evidencia ANTES de detener el proceso (ejecutable, línea de comandos, conexiones y archivos abiertos)."
+          command: "sudo ls -l /proc/{{.PID}}/exe; sudo cat /proc/{{.PID}}/cmdline | tr '\\0' ' '; sudo ss -tnp | grep 'pid={{.PID}},'; sudo ls -l /proc/{{.PID}}/fd"
+          requires_admin: true
+        - description: "Copiar el binario (aunque esté borrado) para análisis forense."
+          command: "sudo cp /proc/{{.PID}}/exe /root/evidencia-{{.PID}}.bin && sha256sum /root/evidencia-{{.PID}}.bin"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo de la red, detener el proceso y escalar a respuesta a incidentes."
+          command: "sudo kill -STOP {{.PID}}  # congelar; luego: sudo kill -9 {{.PID}}"
+          requires_admin: true
+          notes: "No reinicie el equipo antes de recolectar evidencia: se pierde la memoria del proceso."
+        - description: "Buscar cómo se inició (persistencia: cron, systemd, perfiles de shell) y eliminarlo."
+      verification:
+        description: "El proceso ya no existe y no reaparece tras un reinicio."
+        command: "ps -p {{.PID}} -o pid,cmd || echo 'proceso terminado'"
+    windows:
+      steps:
+        - description: "Recolectar evidencia: ruta, línea de comandos, proceso padre y conexiones."
+          command: "Get-CimInstance Win32_Process -Filter 'ProcessId={{.PID}}' | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine; Get-NetTCPConnection -OwningProcess {{.PID}}"
+          requires_admin: true
+        - description: "Calcular el hash del ejecutable y analizarlo con Microsoft Defender."
+          command: "Get-FileHash '{{.Exe}}' -Algorithm SHA256; Start-MpScan -ScanType CustomScan -ScanPath '{{.Exe}}'"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y escalar a respuesta a incidentes."
+          command: "Stop-Process -Id {{.PID}} -Force"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "Get-Process -Id {{.PID}} -ErrorAction SilentlyContinue"
+    darwin:
+      steps:
+        - description: "Recolectar evidencia: ruta, argumentos y conexiones."
+          command: "ps -p {{.PID}} -o pid,ppid,user,command; sudo lsof -p {{.PID}}"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y revisar LaunchAgents/LaunchDaemons."
+          command: "sudo kill -9 {{.PID}}"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "ps -p {{.PID}} || echo 'proceso terminado'"
+    generic:
+      steps:
+        - description: "Investigue el proceso {{.PID}} ({{.Exe}}), recolecte evidencia y elimínelo si es malicioso."
+
+- rule_id: SA-PROC-SUS-004
+  risk: "El proceso {{.Name}} (pid {{.PID}}) usa un nombre que imita un proceso del sistema pero corre desde {{.Exe}}."
+  verification:
+    description: "Tras investigar y, si corresponde, eliminar la amenaza, volver a analizar: el proceso no debe aparecer."
+  variants:
+    linux:
+      steps:
+        - description: "Recolectar evidencia ANTES de detener el proceso (ejecutable, línea de comandos, conexiones y archivos abiertos)."
+          command: "sudo ls -l /proc/{{.PID}}/exe; sudo cat /proc/{{.PID}}/cmdline | tr '\\0' ' '; sudo ss -tnp | grep 'pid={{.PID}},'; sudo ls -l /proc/{{.PID}}/fd"
+          requires_admin: true
+        - description: "Copiar el binario (aunque esté borrado) para análisis forense."
+          command: "sudo cp /proc/{{.PID}}/exe /root/evidencia-{{.PID}}.bin && sha256sum /root/evidencia-{{.PID}}.bin"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo de la red, detener el proceso y escalar a respuesta a incidentes."
+          command: "sudo kill -STOP {{.PID}}  # congelar; luego: sudo kill -9 {{.PID}}"
+          requires_admin: true
+          notes: "No reinicie el equipo antes de recolectar evidencia: se pierde la memoria del proceso."
+        - description: "Buscar cómo se inició (persistencia: cron, systemd, perfiles de shell) y eliminarlo."
+      verification:
+        description: "El proceso ya no existe y no reaparece tras un reinicio."
+        command: "ps -p {{.PID}} -o pid,cmd || echo 'proceso terminado'"
+    windows:
+      steps:
+        - description: "Recolectar evidencia: ruta, línea de comandos, proceso padre y conexiones."
+          command: "Get-CimInstance Win32_Process -Filter 'ProcessId={{.PID}}' | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine; Get-NetTCPConnection -OwningProcess {{.PID}}"
+          requires_admin: true
+        - description: "Calcular el hash del ejecutable y analizarlo con Microsoft Defender."
+          command: "Get-FileHash '{{.Exe}}' -Algorithm SHA256; Start-MpScan -ScanType CustomScan -ScanPath '{{.Exe}}'"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y escalar a respuesta a incidentes."
+          command: "Stop-Process -Id {{.PID}} -Force"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "Get-Process -Id {{.PID}} -ErrorAction SilentlyContinue"
+    darwin:
+      steps:
+        - description: "Recolectar evidencia: ruta, argumentos y conexiones."
+          command: "ps -p {{.PID}} -o pid,ppid,user,command; sudo lsof -p {{.PID}}"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y revisar LaunchAgents/LaunchDaemons."
+          command: "sudo kill -9 {{.PID}}"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "ps -p {{.PID}} || echo 'proceso terminado'"
+    generic:
+      steps:
+        - description: "Investigue el proceso {{.PID}} ({{.Exe}}), recolecte evidencia y elimínelo si es malicioso."
+
+- rule_id: SA-PROC-SUS-005
+  risk: "El ejecutable {{.Exe}} del proceso {{.Name}} (pid {{.PID}}) coincide con el hash de un malware conocido."
+  verification:
+    description: "Tras investigar y, si corresponde, eliminar la amenaza, volver a analizar: el proceso no debe aparecer."
+  variants:
+    linux:
+      steps:
+        - description: "Recolectar evidencia ANTES de detener el proceso (ejecutable, línea de comandos, conexiones y archivos abiertos)."
+          command: "sudo ls -l /proc/{{.PID}}/exe; sudo cat /proc/{{.PID}}/cmdline | tr '\\0' ' '; sudo ss -tnp | grep 'pid={{.PID}},'; sudo ls -l /proc/{{.PID}}/fd"
+          requires_admin: true
+        - description: "Copiar el binario (aunque esté borrado) para análisis forense."
+          command: "sudo cp /proc/{{.PID}}/exe /root/evidencia-{{.PID}}.bin && sha256sum /root/evidencia-{{.PID}}.bin"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo de la red, detener el proceso y escalar a respuesta a incidentes."
+          command: "sudo kill -STOP {{.PID}}  # congelar; luego: sudo kill -9 {{.PID}}"
+          requires_admin: true
+          notes: "No reinicie el equipo antes de recolectar evidencia: se pierde la memoria del proceso."
+        - description: "Buscar cómo se inició (persistencia: cron, systemd, perfiles de shell) y eliminarlo."
+      verification:
+        description: "El proceso ya no existe y no reaparece tras un reinicio."
+        command: "ps -p {{.PID}} -o pid,cmd || echo 'proceso terminado'"
+    windows:
+      steps:
+        - description: "Recolectar evidencia: ruta, línea de comandos, proceso padre y conexiones."
+          command: "Get-CimInstance Win32_Process -Filter 'ProcessId={{.PID}}' | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine; Get-NetTCPConnection -OwningProcess {{.PID}}"
+          requires_admin: true
+        - description: "Calcular el hash del ejecutable y analizarlo con Microsoft Defender."
+          command: "Get-FileHash '{{.Exe}}' -Algorithm SHA256; Start-MpScan -ScanType CustomScan -ScanPath '{{.Exe}}'"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y escalar a respuesta a incidentes."
+          command: "Stop-Process -Id {{.PID}} -Force"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "Get-Process -Id {{.PID}} -ErrorAction SilentlyContinue"
+    darwin:
+      steps:
+        - description: "Recolectar evidencia: ruta, argumentos y conexiones."
+          command: "ps -p {{.PID}} -o pid,ppid,user,command; sudo lsof -p {{.PID}}"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y revisar LaunchAgents/LaunchDaemons."
+          command: "sudo kill -9 {{.PID}}"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "ps -p {{.PID}} || echo 'proceso terminado'"
+    generic:
+      steps:
+        - description: "Investigue el proceso {{.PID}} ({{.Exe}}), recolecte evidencia y elimínelo si es malicioso."
+
+- rule_id: SA-PROC-SUS-006
+  risk: "El proceso {{.Name}} (pid {{.PID}}) mantiene conexiones salientes inusuales sin terminal asociada ({{.Reasons}})."
+  verification:
+    description: "Tras investigar y, si corresponde, eliminar la amenaza, volver a analizar: el proceso no debe aparecer."
+  variants:
+    linux:
+      steps:
+        - description: "Recolectar evidencia ANTES de detener el proceso (ejecutable, línea de comandos, conexiones y archivos abiertos)."
+          command: "sudo ls -l /proc/{{.PID}}/exe; sudo cat /proc/{{.PID}}/cmdline | tr '\\0' ' '; sudo ss -tnp | grep 'pid={{.PID}},'; sudo ls -l /proc/{{.PID}}/fd"
+          requires_admin: true
+        - description: "Copiar el binario (aunque esté borrado) para análisis forense."
+          command: "sudo cp /proc/{{.PID}}/exe /root/evidencia-{{.PID}}.bin && sha256sum /root/evidencia-{{.PID}}.bin"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo de la red, detener el proceso y escalar a respuesta a incidentes."
+          command: "sudo kill -STOP {{.PID}}  # congelar; luego: sudo kill -9 {{.PID}}"
+          requires_admin: true
+          notes: "No reinicie el equipo antes de recolectar evidencia: se pierde la memoria del proceso."
+        - description: "Buscar cómo se inició (persistencia: cron, systemd, perfiles de shell) y eliminarlo."
+      verification:
+        description: "El proceso ya no existe y no reaparece tras un reinicio."
+        command: "ps -p {{.PID}} -o pid,cmd || echo 'proceso terminado'"
+    windows:
+      steps:
+        - description: "Recolectar evidencia: ruta, línea de comandos, proceso padre y conexiones."
+          command: "Get-CimInstance Win32_Process -Filter 'ProcessId={{.PID}}' | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine; Get-NetTCPConnection -OwningProcess {{.PID}}"
+          requires_admin: true
+        - description: "Calcular el hash del ejecutable y analizarlo con Microsoft Defender."
+          command: "Get-FileHash '{{.Exe}}' -Algorithm SHA256; Start-MpScan -ScanType CustomScan -ScanPath '{{.Exe}}'"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y escalar a respuesta a incidentes."
+          command: "Stop-Process -Id {{.PID}} -Force"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "Get-Process -Id {{.PID}} -ErrorAction SilentlyContinue"
+    darwin:
+      steps:
+        - description: "Recolectar evidencia: ruta, argumentos y conexiones."
+          command: "ps -p {{.PID}} -o pid,ppid,user,command; sudo lsof -p {{.PID}}"
+          requires_admin: true
+        - description: "Si se confirma como malicioso: aislar el equipo, detener el proceso y revisar LaunchAgents/LaunchDaemons."
+          command: "sudo kill -9 {{.PID}}"
+          requires_admin: true
+      verification:
+        description: "El proceso ya no existe."
+        command: "ps -p {{.PID}} || echo 'proceso terminado'"
+    generic:
+      steps:
+        - description: "Investigue el proceso {{.PID}} ({{.Exe}}), recolecte evidencia y elimínelo si es malicioso."

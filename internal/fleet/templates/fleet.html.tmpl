@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista de flota · server-analytic</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d1f23;--muted:#6b7280;--line:#e5e7eb;--crit:#c62828;--high:#e65100;--med:#b8860b;--low:#2e7d32}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#1a1d24;--fg:#e8eaed;--muted:#9aa0a6;--line:#2c313a}}
+body{margin:0;font:14px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}.wrap{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:22px}h2{font-size:17px;margin-top:28px}table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--muted);text-transform:uppercase}
+.c{color:var(--crit);font-weight:700}.h{color:var(--high);font-weight:700}.m{color:var(--med)}.l{color:var(--low)}.muted{color:var(--muted)}
+.cards{display:flex;gap:10px;flex-wrap:wrap}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.card b{font-size:22px;display:block}
+</style></head><body><div class="wrap">
+<h1>Vista de flota</h1>
+<p class="muted">Generada {{.GeneratedAt}} · {{.Inputs.Processed}} reportes procesados · {{len .Inputs.Rejected}} rechazados · {{len .Hosts}} servidores</p>
+<div class="cards">{{range .Rounds}}<div class="card"><span class="muted">Ronda {{.Label}} ({{.Scans}} análisis)</span><b><span class="c">{{.TotalsBySeverity.Critical}}</span> · <span class="h">{{.TotalsBySeverity.High}}</span> · <span class="m">{{.TotalsBySeverity.Medium}}</span></b><span class="muted">críticas · altas · medias</span></div>{{end}}</div>
+<h2>Ranking de servidores por riesgo</h2>
+<table><thead><tr><th>#</th><th>Servidor</th><th>Sistema</th><th>Riesgo</th><th>Críticas</th><th>Altas</th><th>Medias</th><th>Bajas</th><th>Avance (nuevos / pendientes / resueltos)</th><th>Último análisis</th><th>Base (antigüedad)</th></tr></thead><tbody>
+{{range $i, $h := .Hosts}}<tr><td>{{inc $i}}</td><td>{{$h.Hostname}}</td><td>{{$h.OS}}{{if $h.EOL}} <span class="c">EOL</span>{{end}}</td><td><b>{{$h.RiskScore}}</b></td><td class="c">{{$h.OpenBySeverity.Critical}}</td><td class="h">{{$h.OpenBySeverity.High}}</td><td class="m">{{$h.OpenBySeverity.Medium}}</td><td class="l">{{$h.OpenBySeverity.Low}}</td><td>{{$h.Trend.New}} / {{$h.Trend.Pending}} / {{$h.Trend.Resolved}}{{if gt $h.Rounds 1}}{{else}} <span class="muted">(1 ronda)</span>{{end}}</td><td class="muted">{{$h.LastScanAt}}</td><td{{if $h.DBStale}} class="c"{{end}}>{{if $h.DBVersion}}{{$h.DBAgeDays}}d{{if $h.DBStale}} ⚠ desactualizada{{end}}{{else}}<span class="muted">—</span>{{end}}</td></tr>{{end}}
+</tbody></table>
+<h2>Vulnerabilidades más extendidas</h2>
+<table><thead><tr><th>Vulnerabilidad</th><th>Severidad</th><th>KEV</th><th>Servidores afectados</th><th>Ejemplo</th></tr></thead><tbody>
+{{range $i, $v := .TopVulns}}{{if lt $i 100}}<tr><td>{{$v.VulnID}}</td><td>{{sev $v.Severity}}</td><td>{{if $v.KnownExploited}}<span class="c">sí</span>{{end}}</td><td><b>{{$v.HostsAffected}}</b></td><td class="muted">{{$v.Example}}</td></tr>{{end}}{{end}}
+</tbody></table>
+<h2>Distribución por sistema operativo</h2>
+<table><tbody>{{range $os, $n := .OSDistribution}}<tr><td>{{$os}}</td><td>{{$n}}</td></tr>{{end}}</tbody></table>
+{{if .Inputs.Rejected}}<h2>Reportes rechazados</h2><table><thead><tr><th>Archivo</th><th>Motivo</th></tr></thead><tbody>{{range .Inputs.Rejected}}<tr><td>{{.File}}</td><td>{{.Reason}}</td></tr>{{end}}</tbody></table>{{end}}
+</div></body></html>

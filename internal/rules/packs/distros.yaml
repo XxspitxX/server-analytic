@@ -1,0 +1,240 @@
+# Generado por scripts/gen_rules.py: no editar a mano.
+- id: SA-HARD-DEB-001
+  cis_ref: '1.9'
+  title: Actualizaciones de seguridad automáticas no instaladas
+  severity: medium
+  check:
+    type: package_present
+    packages:
+    - unattended-upgrades
+  risk: Sin actualizaciones automáticas de seguridad, los parches críticos dependen de que alguien los aplique a mano.
+  remediation:
+    debian:
+      steps:
+      - description: Instalar y activar unattended-upgrades.
+        command: sudo apt-get install -y unattended-upgrades && sudo dpkg-reconfigure -plow unattended-upgrades
+        requires_admin: true
+    generic:
+      steps:
+      - description: Active las actualizaciones automáticas de seguridad.
+  verification:
+    description: El paquete debe estar instalado y activo.
+    command: systemctl status unattended-upgrades
+  applies_to:
+    os_family: linux
+    distro_family:
+    - debian
+- id: SA-HARD-DEB-002
+  cis_ref: 1.6.1.2
+  title: AppArmor no está activo
+  severity: medium
+  check:
+    type: file_regex
+    path: /sys/module/apparmor/parameters/enabled
+    pattern: ^Y
+    expect: present
+    missing: fail
+  risk: AppArmor confina servicios y limita el daño si uno es comprometido.
+  remediation:
+    debian:
+      steps:
+      - description: Instalar AppArmor y activarlo en el arranque.
+        command: sudo apt-get install -y apparmor apparmor-utils && sudo systemctl enable --now apparmor
+        requires_admin: true
+        requires_reboot: true
+    suse:
+      steps:
+      - description: Instalar y activar AppArmor.
+        command: sudo zypper --non-interactive install apparmor-parser && sudo systemctl enable --now apparmor
+        requires_admin: true
+        requires_reboot: true
+    generic:
+      steps:
+      - description: Active un sistema de control de acceso obligatorio (AppArmor/SELinux).
+  verification:
+    description: AppArmor debe estar activo.
+    command: sudo aa-status
+  applies_to:
+    os_family: linux
+    distro_family:
+    - debian
+    - suse
+- id: SA-HARD-RHL-001
+  cis_ref: 1.6.1.3
+  title: SELinux no está en modo enforcing
+  severity: medium
+  check:
+    type: file_regex
+    path: /etc/selinux/config
+    pattern: ^\s*SELINUX\s*=\s*enforcing\s*$
+    expect: present
+    missing: fail
+  risk: SELinux en modo permisivo o desactivado no impide que un servicio comprometido acceda a todo el sistema.
+  remediation:
+    rhel:
+      steps:
+      - description: Configurar SELINUX=enforcing.
+        command: sudo sed -i -E 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config
+        requires_admin: true
+        requires_reboot: true
+        notes: Si estaba desactivado, primero páselo a permissive, revise denegaciones (ausearch -m avc) y luego a enforcing.
+    oracle:
+      steps:
+      - description: Configurar SELINUX=enforcing.
+        command: sudo sed -i -E 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config
+        requires_admin: true
+        requires_reboot: true
+    amazon:
+      steps:
+      - description: Configurar SELINUX=enforcing.
+        command: sudo sed -i -E 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config
+        requires_admin: true
+        requires_reboot: true
+    generic:
+      steps:
+      - description: Active SELinux en modo enforcing.
+  verification:
+    description: Confirmar el modo.
+    command: getenforce
+  applies_to:
+    os_family: linux
+    distro_family:
+    - rhel
+    - oracle
+    - amazon
+- id: SA-HARD-RHL-002
+  cis_ref: 1.2.3
+  title: Verificación GPG de paquetes desactivada
+  severity: high
+  check:
+    type: file_regex
+    path: /etc/dnf/dnf.conf
+    paths:
+    - /etc/yum.conf
+    - /etc/yum.repos.d/*.repo
+    pattern: ^\s*gpgcheck\s*=\s*0
+    expect: absent
+    missing: skip
+  risk: Sin verificación de firmas, un repositorio comprometido o un MITM puede instalar paquetes maliciosos.
+  remediation:
+    rhel:
+      steps:
+      - description: Activar gpgcheck=1 en la configuración y en todos los repositorios.
+        command: sudo sed -i -E 's/^\s*gpgcheck\s*=\s*0/gpgcheck=1/' /etc/dnf/dnf.conf /etc/yum.conf /etc/yum.repos.d/*.repo 2>/dev/null
+        requires_admin: true
+    oracle:
+      steps:
+      - description: Activar gpgcheck=1.
+        command: sudo sed -i -E 's/^\s*gpgcheck\s*=\s*0/gpgcheck=1/' /etc/yum.conf /etc/yum.repos.d/*.repo
+        requires_admin: true
+    amazon:
+      steps:
+      - description: Activar gpgcheck=1.
+        command: sudo sed -i -E 's/^\s*gpgcheck\s*=\s*0/gpgcheck=1/' /etc/yum.conf /etc/yum.repos.d/*.repo
+        requires_admin: true
+    generic:
+      steps:
+      - description: Active la verificación de firmas de paquetes.
+  verification:
+    description: No debe haber gpgcheck=0.
+    command: grep -rn 'gpgcheck *= *0' /etc/dnf /etc/yum.conf /etc/yum.repos.d
+  applies_to:
+    os_family: linux
+    distro_family:
+    - rhel
+    - oracle
+    - amazon
+- id: SA-HARD-RHL-003
+  cis_ref: '1.9'
+  title: Actualizaciones automáticas no instaladas
+  severity: low
+  check:
+    type: package_present
+    packages:
+    - dnf-automatic
+    - yum-cron
+  risk: Sin actualizaciones automáticas, los parches críticos dependen de la aplicación manual.
+  remediation:
+    rhel:
+      steps:
+      - description: Instalar y activar dnf-automatic (solo seguridad).
+        command: sudo {{.PkgMgr}} install -y dnf-automatic && sudo sed -i 's/^upgrade_type.*/upgrade_type = security/' /etc/dnf/automatic.conf && sudo systemctl enable --now dnf-automatic.timer
+        requires_admin: true
+    oracle:
+      steps:
+      - description: Instalar dnf-automatic o yum-cron.
+        command: sudo {{.PkgMgr}} install -y dnf-automatic || sudo yum install -y yum-cron
+        requires_admin: true
+    amazon:
+      steps:
+      - description: Instalar dnf-automatic o yum-cron.
+        command: sudo {{.PkgMgr}} install -y dnf-automatic || sudo yum install -y yum-cron
+        requires_admin: true
+    generic:
+      steps:
+      - description: Active las actualizaciones automáticas.
+  verification:
+    description: Confirmar el temporizador.
+    command: systemctl list-timers | grep -E 'dnf-automatic|yum-cron'
+  applies_to:
+    os_family: linux
+    distro_family:
+    - rhel
+    - oracle
+    - amazon
+- id: SA-HARD-SUS-001
+  cis_ref: 1.2.2
+  title: Verificación GPG de zypper desactivada
+  severity: high
+  check:
+    type: file_regex
+    path: /etc/zypp/zypp.conf
+    paths:
+    - /etc/zypp/repos.d/*.repo
+    pattern: ^\s*(pkg_)?gpgcheck\s*=\s*(off|0|no)
+    expect: absent
+    missing: skip
+  risk: Sin verificación de firmas, un repositorio comprometido puede instalar paquetes maliciosos.
+  remediation:
+    suse:
+      steps:
+      - description: Activar gpgcheck en zypp.conf y en los repositorios.
+        command: sudo sed -i -E 's/^\s*(pkg_)?gpgcheck\s*=.*/\1gpgcheck = on/' /etc/zypp/zypp.conf /etc/zypp/repos.d/*.repo
+        requires_admin: true
+    generic:
+      steps:
+      - description: Active la verificación de firmas de paquetes.
+  verification:
+    description: No debe haber gpgcheck desactivado.
+    command: grep -rn gpgcheck /etc/zypp
+  applies_to:
+    os_family: linux
+    distro_family:
+    - suse
+- id: SA-HARD-ALP-001
+  cis_ref: ''
+  title: Repositorios de apk sin HTTPS
+  severity: medium
+  check:
+    type: file_regex
+    path: /etc/apk/repositories
+    pattern: ^\s*http://
+    expect: absent
+    missing: skip
+  risk: Descargar paquetes por HTTP permite manipularlos en tránsito (aunque apk verifica firmas, se expone a degradación y fuga de metadatos).
+  remediation:
+    alpine:
+      steps:
+      - description: Cambiar los repositorios a HTTPS.
+        command: sudo sed -i 's#^http://#https://#' /etc/apk/repositories && sudo apk update
+        requires_admin: true
+    generic:
+      steps:
+      - description: Use repositorios HTTPS.
+  verification:
+    description: Confirmar los repositorios.
+    command: cat /etc/apk/repositories
+  applies_to:
+    os_family: linux
+    distro_family:
+    - alpine

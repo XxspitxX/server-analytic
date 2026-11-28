@@ -1,0 +1,36 @@
+version: "2"
+run:
+  timeout: 5m
+linters:
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - gosec
+    - revive
+    - ineffassign
+    - unused
+    - bodyclose
+  settings:
+    gosec:
+      excludes:
+        - G304 # lectura de archivos con ruta variable: es el propósito del escáner (solo lectura vía sysfs)
+    errcheck:
+      # Escritura a la terminal o a un buffer: no hay acción útil ante un error.
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+  exclusions:
+    paths:
+      - testdata
+    rules:
+      # Las pruebas usan credenciales falsas, permisos abiertos y comandos de fixture a propósito.
+      - path: '(_test\.go$|^tests/)'
+        linters: [gosec, errcheck]
+      # Reglas de solo estilo, sin impacto de seguridad (constitución VII exige cero hallazgos
+      # de severidad alta): comentarios de documentación en formato godoc, parámetros sin usar
+      # y parámetros llamados min/max/real/new.
+      - linters: [revive]
+        text: '^(exported|unused-parameter|redefines-builtin-id):'
+

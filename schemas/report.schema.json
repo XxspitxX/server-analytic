@@ -1,0 +1,624 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://server-analytic.local/schemas/report/1.0.0",
+  "title": "server-analytic report",
+  "description": "Reporte de un análisis local. Contrato estable: los cambios incompatibles incrementan el MAJOR de schema_version.",
+  "type": "object",
+  "required": ["schema_version", "scan_id", "tool", "host", "started_at", "status", "privilege", "options", "domains", "findings", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "scan_id": { "type": "string", "minLength": 1 },
+    "tool": {
+      "type": "object",
+      "required": ["name", "version", "flavor"],
+      "properties": {
+        "name": { "const": "server-analytic" },
+        "version": { "type": "string" },
+        "flavor": { "enum": ["main", "legacy"] },
+        "commit": { "type": "string" }
+      }
+    },
+    "host": { "$ref": "#/$defs/host" },
+    "started_at": { "type": "string", "format": "date-time" },
+    "finished_at": { "type": ["string", "null"], "format": "date-time" },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "status": { "enum": ["complete", "partial", "interrupted"] },
+    "privilege": { "enum": ["admin", "limited"] },
+    "skipped_for_privilege": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["domain", "check", "reason"],
+        "properties": {
+          "domain": { "$ref": "#/$defs/domain" },
+          "check": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "required": ["domains_enabled"],
+      "properties": {
+        "domains_enabled": { "type": "array", "items": { "$ref": "#/$defs/domain" } },
+        "full_disk": { "type": "boolean" },
+        "live_min_severity": { "$ref": "#/$defs/severity" },
+        "cpus": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "vulndb": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["version", "generated_at", "age_days", "stale"],
+          "properties": {
+            "version": { "type": "string" },
+            "generated_at": { "type": "string", "format": "date-time" },
+            "age_days": { "type": "integer", "minimum": 0 },
+            "stale": { "type": "boolean" },
+            "sources": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "domains": { "type": "array", "items": { "$ref": "#/$defs/domainResult" } },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "components_with_vulns": { "type": "array", "items": { "$ref": "#/$defs/component" } },
+    "summary": {
+      "type": "object",
+      "required": ["by_severity", "max_severity", "exit_code"],
+      "properties": {
+        "by_severity": {
+          "type": "object",
+          "required": ["critical", "high", "medium", "low", "info"],
+          "properties": {
+            "critical": { "type": "integer", "minimum": 0 },
+            "high": { "type": "integer", "minimum": 0 },
+            "medium": { "type": "integer", "minimum": 0 },
+            "low": { "type": "integer", "minimum": 0 },
+            "info": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "by_domain": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "max_severity": { "oneOf": [{ "$ref": "#/$defs/severity" }, { "type": "null" }] },
+        "exit_code": { "type": "integer", "enum": [0, 1, 2, 3, 4] }
+      }
+    },
+    "diff": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["previous_scan_id", "new", "pending", "resolved"],
+          "properties": {
+            "previous_scan_id": { "type": "string" },
+            "new": { "type": "integer", "minimum": 0 },
+            "pending": { "type": "integer", "minimum": 0 },
+            "resolved": { "type": "integer", "minimum": 0 },
+            "resolved_fingerprints": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "domain": { "$ref": "#/$defs/domain" }
+        }
+      }
+    },
+    "fix_plan": {
+      "description": "Plan de soluciones agrupadas (1.1.0, opcional). specs/003-progress-fix-plan.",
+      "type": "object",
+      "required": ["fixes", "totals"],
+      "properties": {
+        "fixes": { "type": "array", "items": { "$ref": "#/$defs/fix" } },
+        "totals": {
+          "type": "object",
+          "required": ["fixes", "findings_covered"],
+          "properties": {
+            "fixes": { "type": "integer", "minimum": 0 },
+            "findings_covered": { "type": "integer", "minimum": 0 },
+            "by_severity": { "type": "object" }
+          }
+        },
+        "previous_scan_id": { "type": ["string", "null"] },
+        "recap": {
+          "type": ["object", "null"],
+          "properties": {
+            "resolved": { "type": ["array", "null"] },
+            "pending": { "type": ["array", "null"], "items": { "type": "string" } },
+            "new": { "type": ["array", "null"], "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "progress_history": {
+      "description": "Registro compacto de re-análisis del proyecto por host (1.5.0, spec 009).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "open", "resolved", "new", "regressed"],
+        "additionalProperties": false,
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "open": { "type": "integer", "minimum": 0 },
+          "resolved": { "type": "integer", "minimum": 0 },
+          "new": { "type": "integer", "minimum": 0 },
+          "regressed": { "type": "integer", "minimum": 0 },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["finding_id", "from", "to"],
+              "additionalProperties": false,
+              "properties": {
+                "finding_id": { "type": "string" },
+                "from": { "enum": ["still_open", "resolved", "new", "regressed", "unverified", ""] },
+                "to": { "enum": ["still_open", "resolved", "new", "regressed", "unverified"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "attack_paths": {
+      "description": "Caminos de ataque: combinaciones de hallazgos que forman un riesgo encadenado (1.6.0, spec 011).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "severity", "why", "finding_fingerprints", "conditions_met"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^SA-PATH-[0-9]{3}$" },
+          "title": { "type": "string", "minLength": 1 },
+          "severity": { "$ref": "#/$defs/severity" },
+          "why": { "type": "string", "minLength": 1 },
+          "finding_fingerprints": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" } },
+          "conditions_met": { "type": "boolean" }
+        }
+      }
+    },
+    "exclusions_applied": {
+      "description": "Directorios/identidades excluidos de los detectores propensos a falsos positivos (1.8.0, spec 013).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pattern", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "pattern": { "type": "string" },
+          "reason": { "type": "string" },
+          "count": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "trust_baseline_version": { "type": "string" }
+  },
+  "$defs": {
+    "operatorMark": {
+      "type": "object",
+      "required": ["kind", "reason", "by", "at"],
+      "properties": {
+        "kind": { "enum": ["false_positive", "accepted"] },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "by": { "type": "string" },
+        "at": { "type": "string" }
+      }
+    },
+    "fix": {
+      "type": "object",
+      "required": ["id", "action", "title", "severity", "counts", "fingerprints", "applyable", "fix_command"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^FIX-[0-9A-F]{6}$" },
+        "key": { "type": "string" },
+        "action": { "enum": ["upgrade", "reinstall", "update_dependency", "reinstall_dependency", "quarantine", "close_port", "edit_config", "upgrade_os", "reboot", "manual", "remove_dependency"] },
+        "target": { "type": "object" },
+        "title": { "type": "string", "minLength": 1 },
+        "to_version": { "type": ["string", "null"] },
+        "to_version_dev": { "type": "boolean" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "counts": {
+          "type": "object",
+          "required": ["total"],
+          "properties": {
+            "critical": { "type": "integer", "minimum": 0 },
+            "high": { "type": "integer", "minimum": 0 },
+            "medium": { "type": "integer", "minimum": 0 },
+            "low": { "type": "integer", "minimum": 0 },
+            "info": { "type": "integer", "minimum": 0 },
+            "total": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "fingerprints": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "domains": { "type": "array", "items": { "$ref": "#/$defs/domain" } },
+        "requires_admin": { "type": "boolean" },
+        "requires_reboot": { "type": "boolean" },
+        "applyable": { "type": "boolean" },
+        "guide_only_reason": { "type": "string" },
+        "fix_command": { "type": "string" },
+        "fix_availability": { "enum": ["available", "no_fix", "no_fix_data", "dev_only", "not_applicable"] }
+      },
+      "allOf": [
+        { "if": { "properties": { "applyable": { "const": false } } }, "then": { "required": ["guide_only_reason"] } },
+        { "if": { "properties": { "applyable": { "const": true } } }, "then": { "properties": { "fix_command": { "minLength": 1 } } } }
+      ]
+    },
+    "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+    "domain": {
+      "enum": ["os_packages", "app_dependencies", "network_ports", "processes", "malware", "persistence", "accounts", "hardening", "filesystem", "patch_level"]
+    },
+    "host": {
+      "type": "object",
+      "required": ["host_id", "hostname", "os_family", "os_name", "os_version", "arch", "environment"],
+      "properties": {
+        "host_id": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "hostname": { "type": "string" },
+        "os_family": { "enum": ["linux", "windows", "darwin"] },
+        "os_name": { "type": "string" },
+        "os_version": { "type": "string" },
+        "distro_family": { "enum": ["debian", "rhel", "suse", "alpine", "arch", "amazon", "oracle", "generic", null] },
+        "distro_id": { "type": ["string", "null"] },
+        "kernel_version": { "type": "string" },
+        "arch": { "enum": ["amd64", "arm64", "386", "arm"] },
+        "environment": { "enum": ["physical", "vm", "container", "wsl", "crostini", "unknown"] },
+        "eol": {
+          "type": "object",
+          "required": ["is_eol"],
+          "properties": {
+            "is_eol": { "type": "boolean" },
+            "eol_date": { "type": ["string", "null"], "format": "date" },
+            "source": { "type": "string" }
+          }
+        }
+      }
+    },
+    "domainResult": {
+      "type": "object",
+      "required": ["domain", "status", "findings_count"],
+      "properties": {
+        "domain": { "$ref": "#/$defs/domain" },
+        "status": { "enum": ["done", "partial", "failed", "skipped", "not_applicable"] },
+        "started_at": { "type": ["string", "null"], "format": "date-time" },
+        "finished_at": { "type": ["string", "null"], "format": "date-time" },
+        "findings_count": { "type": "integer", "minimum": 0 },
+        "items_inspected": { "type": "integer", "minimum": 0 },
+        "reason": { "type": ["string", "null"] },
+        "limited_by": {
+          "type": "array",
+          "items": { "enum": ["privilege", "timeout", "os_unsupported", "generic_mode", "no_vulndb"] }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["partial", "failed", "skipped", "not_applicable"] } } },
+          "then": { "required": ["reason"], "properties": { "reason": { "type": "string", "minLength": 1 } } }
+        }
+      ]
+    },
+    "remediationStep": {
+      "type": "object",
+      "required": ["order", "description"],
+      "properties": {
+        "order": { "type": "integer", "minimum": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "command": { "type": ["string", "null"] },
+        "requires_admin": { "type": "boolean" },
+        "requires_reboot": { "type": "boolean" },
+        "notes": { "type": ["string", "null"] },
+        "phase": { "$ref": "#/$defs/phase" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["fingerprint", "rule_id", "domain", "title", "severity", "priority_score", "priority_band", "evidence", "risk", "detected_at"],
+      "properties": {
+        "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "rule_id": { "type": "string", "pattern": "^SA-[A-Z]+-[A-Z0-9]+-[0-9]{3}$" },
+        "domain": { "$ref": "#/$defs/domain" },
+        "category": { "type": "string" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "severity": { "$ref": "#/$defs/severity" },
+        "cvss": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["version", "score"],
+              "properties": {
+                "version": { "type": "string" },
+                "score": { "type": "number", "minimum": 0, "maximum": 10 },
+                "vector": { "type": "string" }
+              }
+            }
+          ]
+        },
+        "known_exploited": { "type": "boolean" },
+        "epss": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "exposure": { "enum": ["network_exposed", "local_only", "none", "unknown"] },
+        "priority_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "priority_band": { "enum": ["P1", "P2", "P3", "P4"] },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "operator_mark": { "$ref": "#/$defs/operatorMark" },
+            "operator_mark_expired": {
+              "allOf": [
+                { "$ref": "#/$defs/operatorMark" },
+                { "type": "object", "required": ["sha256_marked"], "properties": { "sha256_marked": { "type": "string", "pattern": "^[0-9a-f]{64}$" } } }
+              ]
+            }
+          }
+        },
+        "evidence_key": { "type": "string" },
+        "risk": { "type": "string", "minLength": 1 },
+        "remediation": {
+          "type": "object",
+          "required": ["steps", "generic"],
+          "properties": {
+            "steps": { "type": "array", "items": { "$ref": "#/$defs/remediationStep" } },
+            "generic": { "type": "boolean" },
+            "os_family": { "type": "string" },
+            "distro_family": { "type": ["string", "null"] }
+          }
+        },
+        "verification": {
+          "type": "object",
+          "required": ["description"],
+          "properties": {
+            "description": { "type": "string", "minLength": 1 },
+            "command": { "type": ["string", "null"] }
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["cve", "ghsa", "cis", "vendor", "mitre", "other"] },
+              "id": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
+        },
+        "vuln_ids": { "type": "array", "items": { "type": "string" } },
+        "detected_at": { "type": "string", "format": "date-time" },
+        "diff_status": { "enum": ["new", "pending", "resolved", null] },
+        "status": { "enum": ["still_open", "resolved", "new", "regressed", "unverified"] },
+        "first_seen": { "type": "string", "format": "date-time" },
+        "resolved_at": { "type": ["string", "null"], "format": "date-time" },
+        "last_checked": { "type": "string", "format": "date-time" },
+        "confidence": { "enum": ["confirmed", "probable", "suspected", "unverifiable"] },
+        "evidence_signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "source", "strength"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string" },
+              "source": { "type": "string" },
+              "strength": { "enum": ["strong", "weak"] }
+            }
+          }
+        },
+        "affected_locations": { "type": "array", "items": { "type": "string" } },
+        "affected_count": { "type": "integer", "minimum": 1 },
+        "suppressed": { "type": "boolean" },
+        "suppression_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "source", "strength"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string" },
+              "source": { "type": "string" },
+              "strength": { "enum": ["strong", "weak"] }
+            }
+          }
+        },
+        "malware_intel": { "$ref": "#/$defs/malwareIntel" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "severity": { "enum": ["critical", "high", "medium"] } } },
+          "then": {
+            "required": ["remediation", "verification"],
+            "properties": { "remediation": { "properties": { "steps": { "minItems": 1 } } } }
+          }
+        }
+      ]
+    },
+    "phase": { "enum": ["contain", "stop", "persistence", "quarantine", "entry", "protect", "verify"] },
+    "malwareType": { "enum": ["miner", "webshell", "backdoor", "botnet", "ransomware", "rootkit", "stealer", "hacktool", "test", "unknown"] },
+    "malwareIntel": {
+      "description": "Ficha del malware (1.2.0, opcional). specs/006-malware-intel-remediation.",
+      "type": "object",
+      "required": ["type", "confidence", "verdict"],
+      "properties": {
+        "family": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["id", "name"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$" },
+                "name": { "type": "string" },
+                "curated": { "type": "boolean" }
+              }
+            }
+          ]
+        },
+        "type": { "$ref": "#/$defs/malwareType" },
+        "type_label": { "type": "string" },
+        "description": { "type": "string" },
+        "entry": { "type": "string" },
+        "persistence": { "type": "string" },
+        "risk": { "type": "string" },
+        "confidence": { "enum": ["exact", "signature", "heuristic"] },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["engine", "rule", "confidence"],
+            "properties": {
+              "engine": { "enum": ["hash", "yara", "heuristic", "package"] },
+              "rule": { "type": "string" },
+              "confidence": { "enum": ["exact", "signature", "heuristic"] },
+              "family": { "type": "string" },
+              "type": { "$ref": "#/$defs/malwareType" },
+              "source": { "type": "string" }
+            }
+          }
+        },
+        "verdict": { "enum": ["remove", "update_dependency", "remove_dependency", "reinstall_dependency", "reinstall_package", "no_action"] },
+        "verdict_reason": { "type": "string" },
+        "owner": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["os_package", "dependency", "cache", "none"] },
+            "ecosystem": { "type": "string" },
+            "name": { "type": "string" },
+            "version": { "type": "string" },
+            "project": { "type": "string" },
+            "integrity": { "enum": ["verified", "modified", "unverifiable"] }
+          }
+        },
+        "dependency": {
+          "type": "object",
+          "required": ["ecosystem", "name", "installed_version"],
+          "properties": {
+            "ecosystem": { "type": "string" },
+            "name": { "type": "string" },
+            "installed_version": { "type": "string" },
+            "clean_version": { "type": "string" },
+            "affected_versions": { "type": "array", "items": { "type": "string" } },
+            "imitates": { "type": "string" },
+            "projects": { "type": ["array", "null"], "items": { "type": "string" } }
+          }
+        },
+        "links": {
+          "type": "object",
+          "properties": {
+            "complete": { "type": "boolean" },
+            "incomplete_reason": { "type": "string" },
+            "processes": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "required": ["pid", "via"],
+                "properties": {
+                  "pid": { "type": "integer", "minimum": 0 },
+                  "user": { "type": "string" },
+                  "started_at": { "type": "string" },
+                  "exe": { "type": "string" },
+                  "cmdline": { "type": "string" },
+                  "deleted": { "type": "boolean" },
+                  "via": { "enum": ["exe", "cmdline", "maps"] }
+                }
+              }
+            },
+            "network": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "required": ["pid", "proto", "local", "state"],
+                "properties": {
+                  "pid": { "type": "integer", "minimum": 0 },
+                  "proto": { "type": "string" },
+                  "local": { "type": "string" },
+                  "remote": { "type": "string" },
+                  "state": { "type": "string" }
+                }
+              }
+            },
+            "persistence": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "required": ["mechanism", "location"],
+                "properties": {
+                  "mechanism": { "type": "string" },
+                  "location": { "type": "string" },
+                  "line": { "type": "string", "maxLength": 300 }
+                }
+              }
+            },
+            "siblings": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "required": ["path", "reason"],
+                "properties": {
+                  "path": { "type": "string" },
+                  "fingerprint": { "type": "string" },
+                  "reason": { "enum": ["same_dir", "same_hash"] }
+                }
+              }
+            }
+          }
+        },
+        "intel_source": {
+          "type": "object",
+          "properties": {
+            "db_version": { "type": "string" },
+            "generated_at": { "type": "string" },
+            "stale": { "type": "boolean" }
+          }
+        },
+        "false_positive": { "type": "boolean" }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["name", "version", "ecosystem", "source"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "ecosystem": { "type": "string" },
+        "purl": { "type": "string" },
+        "source": { "enum": ["os", "app"] },
+        "locations": { "type": "array", "items": { "type": "string" } },
+        "owner_package": { "type": ["string", "null"] },
+        "vuln_ids": { "type": "array", "items": { "type": "string" } },
+        "origin": { "enum": ["binary", "installed", "manifest", "toolchain"] },
+        "direct": { "type": ["boolean", "null"] },
+        "owner": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["os_package", "snap", "flatpak", "homebrew", "source", "toolchain", "vendor", "cache"] },
+            "name": { "type": "string" },
+            "dir": { "type": "string" },
+            "manager": { "type": "string" },
+            "scope": { "enum": ["system", "user"] }
+          }
+        },
+        "env": {
+          "type": "object",
+          "required": ["kind", "root", "scope"],
+          "properties": {
+            "kind": { "enum": ["venv", "conda", "pyenv", "framework", "base", "system", "local", "broken"] },
+            "root": { "type": "string" },
+            "interpreter": { "type": "string" },
+            "scope": { "enum": ["system", "user"] }
+          }
+        },
+        "project_dir": { "type": "string" },
+        "test_fixture": { "type": "boolean" }
+      }
+    }
+  }
+}

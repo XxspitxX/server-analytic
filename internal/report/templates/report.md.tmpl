@@ -1,0 +1,64 @@
+# Reporte de seguridad: {{.R.Host.Hostname}}
+
+- **Sistema:** {{.R.Host.OSName}} {{.R.Host.OSVersion}} ({{.R.Host.Arch}}, {{.R.Host.Environment}})
+- **Análisis:** {{.R.StartedAt}} · estado {{scanStatus .R.Status}} · privilegios {{.R.Privilege}}
+- **Herramienta:** {{.R.Tool.Version}} ({{.R.Tool.Flavor}}){{if .R.VulnDB}} · base {{.R.VulnDB.Version}} ({{.R.VulnDB.AgeDays}} días){{if .R.VulnDB.Stale}} ⚠ desactualizada{{end}}{{else}} · sin base de vulnerabilidades{{end}}
+- **Resumen:** Críticas {{.R.Summary.BySeverity.Critical}} · Altas {{.R.Summary.BySeverity.High}} · Medias {{.R.Summary.BySeverity.Medium}} · Bajas {{.R.Summary.BySeverity.Low}} · Info {{.R.Summary.BySeverity.Info}} · código de salida {{.R.Summary.ExitCode}}
+{{if .R.Host.EOL}}{{if .R.Host.EOL.IsEOL}}
+> ⚠ **Sistema operativo fuera de soporte** desde {{deref .R.Host.EOL.EOLDate}}.
+{{end}}{{end}}{{if .R.Diff}}
+## Cambios desde el análisis anterior
+
+Resueltos {{.R.Diff.Resolved}} · Pendientes {{.R.Diff.Pending}} · Nuevos {{.R.Diff.New}}
+{{end}}{{if .Fixes}}
+## Plan de soluciones
+
+{{.R.FixPlan.Totals.Fixes}} soluciones cubren {{.R.FixPlan.Totals.FindingsCovered}} hallazgos. Para aplicar una, pegue su comando Fix en la terminal del servidor: verá los comandos y deberá confirmar antes de que se aplique nada.
+
+| ID | Solución | Acción | Severidad | Hallazgos | Comando Fix |
+|----|----------|--------|-----------|-----------|-------------|
+{{range .Fixes}}| {{.Fix.ID}} | {{.Fix.Title}} | {{fixAction .Fix.Action}}{{if not .Fix.Applyable}} (solo guía){{end}} | {{sev .Fix.Severity}} | {{.Fix.Counts.Total}} | {{if .Fix.FixCommand}}`{{.Fix.FixCommand}}`{{else}}ver pasos{{end}} |
+{{end}}{{end}}
+## Plan de acción
+{{range $i, $a := .Plan}}
+### {{$a.Band}} · [{{sev $a.Severity}}] {{$a.Title}}{{if gt (len $a.Findings) 1}} ({{len $a.Findings}} hallazgos){{end}}
+{{range $a.Findings}}{{if gt (len $a.Findings) 1}}
+#### {{.Title}}
+{{end}}
+{{if index .Evidence "test_fixture"}}**Archivo de prueba** (severidad original: {{sev (printf "%v" (index .Evidence "original_severity"))}}).
+{{end}}{{with opMark .Evidence}}**{{markLabel .}}:** {{.Reason}} ({{.By}}, {{.At}}).
+{{end}}{{with opMarkExpired .Evidence}}**El archivo cambió desde que se marcó; la marca ya no vale** (marca de {{.By}}: {{.Reason}}).
+{{end}}**Riesgo:** {{.Risk}}{{if .KnownExploited}} **Explotación activa conocida (KEV).**{{end}}
+{{with .MalwareIntel}}
+**Ficha:** {{.TypeLabel}} · {{if .Family}}{{.Family.Name}}{{else}}familia no identificada{{end}} · {{confLabel .Confidence}}
+
+**Veredicto:** {{verdictBanner .}}{{if .VerdictReason}} ({{.VerdictReason}}){{end}}
+{{range .Links.Processes}}
+- Proceso {{.PID}} ({{.User}}): {{.Exe}}{{if .Deleted}} (borrado){{end}}{{end}}{{range .Links.Network}}
+- Red: {{.Proto}} {{.Local}}{{if .Remote}} → {{.Remote}}{{end}} ({{.State}}){{end}}{{range .Links.Persistence}}
+- Persistencia: {{.Mechanism}} en {{.Location}}{{end}}{{range .Links.Siblings}}
+- Relacionado: {{.Path}}{{end}}
+{{end}}{{if .Remediation}}
+**Pasos:**
+{{range .Remediation.Steps}}
+{{.Order}}. {{.Description}}{{if .RequiresReboot}} _(requiere reinicio)_{{end}}{{if .Command}}
+   ```
+   {{deref .Command}}
+   ```{{end}}{{end}}
+{{end}}{{if .Verification}}
+**Verificación:** {{.Verification.Description}}{{if .Verification.Command}} `{{deref .Verification.Command}}`{{end}}
+{{end}}
+_Regla {{.RuleID}} · {{dom .Domain}}{{if .VulnIDs}} · {{join .VulnIDs ", "}}{{end}}_
+{{end}}{{else}}
+No se encontraron hallazgos.
+{{end}}
+## Áreas analizadas
+
+| Área | Estado | Hallazgos | Detalle |
+|------|--------|-----------|---------|
+{{range .Domains}}| {{dom .Domain}} | {{status .Status}} | {{.FindingsCount}} | {{deref .Reason}} |
+{{end}}{{if .R.SkippedForPrivilege}}
+## Verificaciones omitidas por falta de privilegios
+{{range .R.SkippedForPrivilege}}
+- {{dom .Domain}}: {{.Check}} ({{.Reason}}){{end}}
+{{end}}

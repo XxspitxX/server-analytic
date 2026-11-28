@@ -1,0 +1,114 @@
+- rule_id: SA-PATCH-EOL-001
+  risk: "{{.OS}} dejó de recibir parches de seguridad el {{.EOLDate}}. Toda vulnerabilidad nueva quedará abierta para siempre: es uno de los riesgos más graves de un servidor."
+  verification:
+    description: "El sistema operativo debe ser una versión con soporte del fabricante."
+  variants:
+    linux:
+      steps:
+        - description: "Planificar la migración a una versión con soporte (instalación nueva recomendada) o una actualización in-place soportada por el fabricante."
+          notes: "Ejemplos: CentOS 7 → Rocky/AlmaLinux 9 (o RHEL 9); Ubuntu 18.04 → 22.04/24.04 (do-release-upgrade); Debian 10 → 12."
+        - description: "Mientras tanto, reducir la exposición: cerrar puertos no esenciales, restringir el acceso por firewall y monitorear el equipo."
+          requires_admin: true
+        - description: "Evaluar soporte extendido de pago (ELS/ESM) si la migración no es inmediata."
+      verification:
+        description: "Confirmar la nueva versión."
+        command: "cat /etc/os-release"
+    windows:
+      steps:
+        - description: "Planificar la migración a una versión con soporte (Windows Server 2019/2022/2025 o Windows 10/11 soportado)."
+        - description: "Si no es posible de inmediato, contratar Extended Security Updates (ESU) y aislar el servidor."
+      verification:
+        description: "Confirmar la versión."
+        command: "Get-ComputerInfo | Select-Object OsName,OsVersion"
+    darwin:
+      steps:
+        - description: "Actualizar a una versión de macOS con soporte (o reemplazar el hardware si no es compatible)."
+          command: "softwareupdate --list-full-installers"
+      verification:
+        description: "Confirmar la versión."
+        command: "sw_vers"
+    generic:
+      steps:
+        - description: "Migre {{.OS}} a una versión con soporte del fabricante."
+- rule_id: SA-PATCH-RBT-001
+  risk: "Hay actualizaciones instaladas que no se aplicarán hasta reiniciar ({{.Detail}}). Mientras tanto, el código vulnerable (kernel, librerías) sigue en ejecución."
+  verification:
+    description: "Tras el reinicio, el aviso debe desaparecer."
+  variants:
+    debian:
+      steps:
+        - description: "Ver qué paquetes requieren reinicio."
+          command: "cat /var/run/reboot-required.pkgs"
+        - description: "Programar una ventana de mantenimiento y reiniciar."
+          command: "sudo systemctl reboot"
+          requires_admin: true
+          requires_reboot: true
+      verification:
+        description: "El archivo /var/run/reboot-required ya no debe existir."
+        command: "ls /var/run/reboot-required"
+    rhel: &rpm_reboot
+      steps:
+        - description: "Confirmar si se requiere reinicio."
+          command: "sudo needs-restarting -r || sudo dnf needs-restarting -r"
+          requires_admin: true
+        - description: "Programar una ventana de mantenimiento y reiniciar para cargar el kernel nuevo."
+          command: "sudo systemctl reboot"
+          requires_admin: true
+          requires_reboot: true
+      verification:
+        description: "El kernel en ejecución debe ser el más reciente instalado."
+        command: "uname -r; rpm -q --last kernel kernel-core | head -1"
+    oracle: *rpm_reboot
+    amazon: *rpm_reboot
+    suse:
+      steps:
+        - description: "Confirmar si se requiere reinicio."
+          command: "sudo zypper needs-rebooting"
+          requires_admin: true
+        - description: "Reiniciar en una ventana de mantenimiento."
+          command: "sudo systemctl reboot"
+          requires_admin: true
+          requires_reboot: true
+    linux:
+      steps:
+        - description: "Reiniciar en una ventana de mantenimiento."
+          command: "sudo systemctl reboot"
+          requires_admin: true
+          requires_reboot: true
+    windows:
+      steps:
+        - description: "Reiniciar el servidor en una ventana de mantenimiento."
+          command: "Restart-Computer"
+          requires_admin: true
+          requires_reboot: true
+    darwin:
+      steps:
+        - description: "Reiniciar el equipo."
+          command: "sudo shutdown -r now"
+          requires_admin: true
+          requires_reboot: true
+    generic:
+      steps:
+        - description: "Reinicie el equipo para aplicar las actualizaciones."
+- rule_id: SA-PATCH-WIN-001
+  applies_to: [windows]
+  risk: "Faltan actualizaciones acumulativas de seguridad ({{.KBs}}). El sistema queda expuesto a las vulnerabilidades que corrigen."
+  verification:
+    description: "El build (UBR) debe ser igual o mayor al de la última actualización acumulativa."
+    command: "Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion' | Select CurrentBuild,UBR"
+  variants:
+    windows:
+      steps:
+        - description: "Instalar la última actualización acumulativa ({{.KB}}) desde Windows Update o WSUS."
+          command: "UsoClient StartScan; UsoClient StartDownload; UsoClient StartInstall"
+          requires_admin: true
+        - description: "En servidores sin acceso a Windows Update: descargar el .msu del Catálogo de Microsoft Update en otro equipo e instalarlo."
+          command: "wusa.exe C:\\ruta\\{{.KB}}.msu /quiet /norestart"
+          requires_admin: true
+        - description: "Reiniciar en una ventana de mantenimiento."
+          command: "Restart-Computer"
+          requires_admin: true
+          requires_reboot: true
+    generic:
+      steps:
+        - description: "Instale {{.KB}}."

@@ -1,0 +1,114 @@
+[
+  {
+    "Key": "app:toolchain:/home/u/sdk/go1.20.14",
+    "Title": "Actualizar o borrar la instalación de Go en /home/u/sdk/go1.20.14 (1 dependencia vulnerable)",
+    "ToVersion": "",
+    "Steps": [
+      "golang.org/x/crypto 0.5.0 está dentro de la instalación de Go en /home/u/sdk/go1.20.14. Actualice esa instalación o bórrela si ya no la usa."
+    ],
+    "Verification": "Vuelva a analizar: /home/u/sdk/go1.20.14 no debe aparecer con golang.org/x/crypto menor que 0.58.1-0.20261009181718-2f1f834330b2."
+  },
+  {
+    "Key": "dep:PyPI:sa-demo-py:/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/sa_demo_py-1.0.0.dist-info/METADATA",
+    "Title": "Actualizar sa-demo-py a 1.1.0 en /Library/Frameworks/Python.framework/Versions/3.12",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Actualizar sa-demo-py a 1.1.0 o posterior en el entorno /Library/Frameworks/Python.framework/Versions/3.12, con su propio intérprete. $ sudo '/Library/Frameworks/Python.framework/Versions/3.12/bin/python3' -m pip install --upgrade 'sa-demo-py>=1.1.0'"
+    ],
+    "Verification": "\"Version\" debe ser 1.1.0 o posterior (mismo intérprete que el paso). $ '/Library/Frameworks/Python.framework/Versions/3.12/bin/python3' -m pip show sa-demo-py"
+  },
+  {
+    "Key": "dep:npm:sa-demo-dep:/home/u/proj-npm/package-lock.json",
+    "Title": "Actualizar sa-demo-dep a 1.1.0 en /home/u/proj-npm",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Ir a la carpeta del proyecto: /home/u/proj-npm $ cd '/home/u/proj-npm'",
+      "sa-demo-dep es una dependencia transitiva: no la agregue como directa. Fuerce la versión en package.json con \"overrides\" y reinstale.",
+      "Reinstalar las dependencias del proyecto. $ npm install",
+      "Ejecute las pruebas de la aplicación y vuelva a desplegarla con el archivo de dependencias actualizado."
+    ],
+    "Verification": "La versión resuelta de sa-demo-dep en el proyecto debe ser 1.1.0 o posterior. $ npm ls sa-demo-dep"
+  },
+  {
+    "Key": "dep:npm:sa-demo-js:/home/u/proj-npm/package-lock.json",
+    "Title": "Actualizar sa-demo-js a 1.1.0 en /home/u/proj-npm",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Ir a la carpeta del proyecto: /home/u/proj-npm $ cd '/home/u/proj-npm'",
+      "Actualizar sa-demo-js a la versión corregida (1.1.0). $ npm install sa-demo-js@1.1.0",
+      "Ejecute las pruebas de la aplicación y vuelva a desplegarla con el archivo de dependencias actualizado."
+    ],
+    "Verification": "La versión resuelta de sa-demo-js en el proyecto debe ser 1.1.0 o posterior. $ npm ls sa-demo-js"
+  },
+  {
+    "Key": "dep:PyPI:sa-demo-py:/home/u/proj-req/requirements.txt",
+    "Title": "Actualizar sa-demo-py a 1.1.0 en /home/u/proj-req",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Ir a la carpeta del proyecto: /home/u/proj-req $ cd '/home/u/proj-req'",
+      "En requirements.txt, cambie la línea `sa-demo-py==1.0.0  # pinned` por `sa-demo-py>=1.1.0`.",
+      "Reinstalar las dependencias con el intérprete del proyecto. $ '/home/u/proj-req/.venv/bin/python' -m pip install -r 'requirements.txt'",
+      "Ejecute las pruebas de la aplicación y vuelva a desplegarla con el archivo de dependencias actualizado."
+    ],
+    "Verification": "La versión resuelta de sa-demo-py en el proyecto debe ser 1.1.0 o posterior. $ '/home/u/proj-req/.venv/bin/python' -m pip show sa-demo-py"
+  },
+  {
+    "Key": "dep:PyPI:sa-demo-py:/home/u/.pyenv/versions/3.13.3/lib/python3.13/site-packages/sa_demo_py-1.0.0.dist-info/METADATA",
+    "Title": "Actualizar sa-demo-py a 1.1.0 en /home/u/.pyenv/versions/3.13.3",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Actualizar sa-demo-py a 1.1.0 o posterior en el entorno /home/u/.pyenv/versions/3.13.3, con su propio intérprete. $ '/home/u/.pyenv/versions/3.13.3/bin/python' -m pip install --upgrade 'sa-demo-py>=1.1.0'"
+    ],
+    "Verification": "\"Version\" debe ser 1.1.0 o posterior (mismo intérprete que el paso). $ '/home/u/.pyenv/versions/3.13.3/bin/python' -m pip show sa-demo-py"
+  },
+  {
+    "Key": "dep:PyPI:sa-demo-py:/home/u/broken/requirements.txt",
+    "Title": "Actualizar sa-demo-py a 1.1.0 en /home/u/broken",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Ir a la carpeta del proyecto: /home/u/broken $ cd '/home/u/broken'",
+      "En requirements.txt, cambie la línea `sa-demo-py==1.0.0` por `sa-demo-py>=1.1.0`.",
+      "Reinstalar las dependencias con el intérprete del proyecto. $ python3 -m pip install -r 'requirements.txt'",
+      "Ejecute las pruebas de la aplicación y vuelva a desplegarla con el archivo de dependencias actualizado."
+    ],
+    "Verification": "La versión resuelta de sa-demo-py en el proyecto debe ser 1.1.0 o posterior. $ python3 -m pip show sa-demo-py"
+  },
+  {
+    "Key": "dep:Go:example.com/sademo/lib:/home/u/proj-go/go.mod",
+    "Title": "Actualizar example.com/sademo/lib a 1.1.0 en /home/u/proj-go",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Ir a la carpeta del proyecto: /home/u/proj-go $ cd '/home/u/proj-go'",
+      "Actualizar example.com/sademo/lib a la versión corregida (1.1.0). $ go get example.com/sademo/lib@v1.1.0 && go mod tidy",
+      "Ejecute las pruebas de la aplicación y vuelva a desplegarla con el archivo de dependencias actualizado."
+    ],
+    "Verification": "La versión resuelta de example.com/sademo/lib en el proyecto debe ser 1.1.0 o posterior. $ go list -m example.com/sademo/lib"
+  },
+  {
+    "Key": "dep:PyPI:sa-demo-py:/home/u/proj/.venv/lib/python3.12/site-packages/sa_demo_py-1.0.0.dist-info/METADATA",
+    "Title": "Actualizar sa-demo-py a 1.1.0 en /home/u/proj/.venv",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Actualizar sa-demo-py a 1.1.0 o posterior en el entorno /home/u/proj/.venv, con su propio intérprete. $ '/home/u/proj/.venv/bin/python' -m pip install --upgrade 'sa-demo-py>=1.1.0'"
+    ],
+    "Verification": "\"Version\" debe ser 1.1.0 o posterior (mismo intérprete que el paso). $ '/home/u/proj/.venv/bin/python' -m pip show sa-demo-py"
+  },
+  {
+    "Key": "dep:PyPI:sa-demo-py:/home/u/broken/lib/python3.12/site-packages/sa_demo_py-1.0.0.dist-info/METADATA",
+    "Title": "Actualizar sa-demo-py a 1.1.0 en /home/u/broken",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "El entorno /home/u/broken ya no tiene intérprete (se movió o se borró). Vuelva a crearlo desde /home/u/broken con sa-demo-py 1.1.0 o posterior."
+    ],
+    "Verification": "Vuelva a analizar: el entorno recreado debe tener sa-demo-py 1.1.0 o posterior."
+  },
+  {
+    "Key": "dep:PyPI:sa-demo-py:/home/u/miniforge/envs/ml/lib/python3.11/site-packages/sa_demo_py-1.0.0.dist-info/METADATA",
+    "Title": "Actualizar sa-demo-py a 1.1.0 en /home/u/miniforge/envs/ml",
+    "ToVersion": "1.1.0",
+    "Steps": [
+      "Actualizar sa-demo-py a 1.1.0 o posterior en el entorno /home/u/miniforge/envs/ml, con su propio intérprete. $ '/home/u/miniforge/envs/ml/bin/python' -m pip install --upgrade 'sa-demo-py>=1.1.0'"
+    ],
+    "Verification": "\"Version\" debe ser 1.1.0 o posterior (mismo intérprete que el paso). $ '/home/u/miniforge/envs/ml/bin/python' -m pip show sa-demo-py"
+  }
+]

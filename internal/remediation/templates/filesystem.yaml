@@ -1,0 +1,122 @@
+- rule_id: SA-FS-SUID-001
+  applies_to: [linux, darwin]
+  risk: "{{.Path}} tiene el bit {{.Kind}}: se ejecuta con los privilegios de su dueño (normalmente root). Un binario SUID no estándar es una vía clásica de escalada de privilegios o una puerta trasera."
+  verification:
+    description: "El archivo ya no debe tener el bit {{.Kind}}."
+    command: "ls -l '{{.Path}}'"
+  variants:
+    linux:
+      steps:
+        - description: "Identificar el archivo y si pertenece a algún paquete."
+          command: "ls -l '{{.Path}}'; sha256sum '{{.Path}}'; dpkg -S '{{.Path}}' 2>/dev/null || rpm -qf '{{.Path}}' 2>/dev/null"
+          requires_admin: true
+        - description: "Si no es necesario, quitar el bit SUID/SGID."
+          command: "sudo chmod u-s,g-s '{{.Path}}'"
+          requires_admin: true
+        - description: "Si no es legítimo (p.ej. en /tmp o /home): ponerlo en cuarentena y tratar el equipo como comprometido."
+          command: "sudo mkdir -p /root/cuarentena && sudo mv '{{.Path}}' /root/cuarentena/"
+          requires_admin: true
+    darwin:
+      steps:
+        - description: "Identificar el archivo."
+          command: "ls -l '{{.Path}}'; codesign -dv '{{.Path}}' 2>&1"
+        - description: "Si no es necesario, quitar el bit SUID/SGID."
+          command: "sudo chmod u-s,g-s '{{.Path}}'"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Quite el bit SUID/SGID de {{.Path}} si no es necesario."
+- rule_id: SA-FS-WW-001
+  applies_to: [linux, darwin]
+  risk: "{{.Path}} puede ser modificado por cualquier usuario del sistema. En rutas como /etc o /usr eso permite alterar configuraciones o binarios que ejecuta root."
+  verification:
+    description: "El archivo no debe tener permiso de escritura para 'otros'."
+    command: "stat -c '%a %U:%G %n' '{{.Path}}' 2>/dev/null || stat -f '%Lp %Su:%Sg %N' '{{.Path}}'"
+  variants:
+    linux:
+      steps:
+        - description: "Quitar el permiso de escritura para otros usuarios."
+          command: "sudo chmod o-w '{{.Path}}'"
+          requires_admin: true
+        - description: "Revisar si el archivo fue modificado (fecha y, si es de un paquete, verificación de integridad)."
+          command: "stat '{{.Path}}'; dpkg -V $(dpkg -S '{{.Path}}' 2>/dev/null | cut -d: -f1) 2>/dev/null || rpm -Vf '{{.Path}}' 2>/dev/null"
+          requires_admin: true
+    darwin:
+      steps:
+        - description: "Quitar el permiso de escritura para otros usuarios."
+          command: "sudo chmod o-w '{{.Path}}'"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Quite el permiso de escritura para otros en {{.Path}}."
+- rule_id: SA-FS-SEC-001
+  risk: "{{.Path}} contiene una {{.Type}} en texto plano. Quien lea el archivo puede suplantar al servicio o usuario dueño de la llave."
+  verification:
+    description: "La llave debe estar cifrada con frase de paso, con permisos 0600, o fuera del servidor si no se usa."
+  variants:
+    linux: &sec_unix
+      steps:
+        - description: "Confirmar quién usa la llave y restringir sus permisos de inmediato."
+          command: "sudo chmod 600 '{{.Path}}'; ls -l '{{.Path}}'"
+          requires_admin: true
+        - description: "Si la llave pudo haberse expuesto: generar una nueva, reemplazarla donde se use y revocar la anterior."
+        - description: "Si debe permanecer en disco, protegerla con frase de paso (llaves SSH) o un gestor de secretos."
+          command: "ssh-keygen -p -f '{{.Path}}'"
+    darwin: *sec_unix
+    windows:
+      steps:
+        - description: "Restringir el acceso al archivo solo al usuario dueño."
+          command: "icacls '{{.Path}}' /inheritance:r /grant:r \"$env:USERNAME:F\""
+          requires_admin: true
+        - description: "Si pudo exponerse: generar una nueva, reemplazarla y revocar la anterior."
+    generic:
+      steps:
+        - description: "Rote la llave de {{.Path}} y restrinja sus permisos."
+- rule_id: SA-FS-SEC-002
+  risk: "{{.Path}} (línea {{.Line}}) contiene un {{.Type}}. Los tokens filtrados se usan para acceder a nubes, repositorios y servicios en minutos."
+  verification:
+    description: "El token debe estar revocado y el archivo ya no debe contenerlo."
+  variants:
+    linux: &tok_unix
+      steps:
+        - description: "Revocar/rotar el token en la consola del proveedor (AWS IAM, GitHub, Slack...) AHORA."
+        - description: "Quitar el token del archivo y moverlo a un gestor de secretos o variable de entorno protegida."
+          command: "sudo nano '{{.Path}}'"
+          requires_admin: true
+        - description: "Restringir permisos del archivo y revisar los registros del proveedor por uso indebido."
+          command: "sudo chmod 600 '{{.Path}}'"
+          requires_admin: true
+    darwin: *tok_unix
+    windows:
+      steps:
+        - description: "Revocar/rotar el token en la consola del proveedor AHORA."
+        - description: "Quitar el token del archivo y usar un gestor de secretos."
+        - description: "Restringir el acceso al archivo."
+          command: "icacls '{{.Path}}' /inheritance:r /grant:r \"$env:USERNAME:F\""
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revoque el token y elimínelo de {{.Path}}."
+- rule_id: SA-FS-SEC-003
+  risk: "{{.Path}} (línea {{.Line}}) contiene una {{.Type}}. Cualquiera con acceso de lectura obtiene esa credencial."
+  verification:
+    description: "La credencial debe estar fuera del archivo (o este con permisos 0600) y haber sido cambiada."
+  variants:
+    linux: &pw_unix
+      steps:
+        - description: "Restringir los permisos del archivo al usuario del servicio."
+          command: "sudo chmod 600 '{{.Path}}'"
+          requires_admin: true
+        - description: "Cambiar la contraseña expuesta y cargarla desde un gestor de secretos o variable de entorno."
+        - description: "Si el archivo está en un repositorio o raíz web, retirarlo y revisar su historial."
+          command: "ls -la '{{.Dir}}'"
+    darwin: *pw_unix
+    windows:
+      steps:
+        - description: "Restringir el acceso al archivo."
+          command: "icacls '{{.Path}}' /inheritance:r /grant:r \"$env:USERNAME:F\""
+          requires_admin: true
+        - description: "Cambiar la contraseña expuesta y usar un gestor de secretos."
+    generic:
+      steps:
+        - description: "Cambie la credencial y restrinja {{.Path}}."

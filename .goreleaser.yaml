@@ -1,0 +1,82 @@
+# GoReleaser: release reproducible y firmado (constitución, Principio VII).
+# Requiere: SA_SIGN_KEY (llave minisign), SA_DB_PUBKEY.
+version: 2
+project_name: server-analytic
+
+before:
+  hooks:
+    - go mod verify
+
+builds:
+  - id: main
+    main: ./cmd/server-analytic
+    binary: server-analytic
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    ldflags:
+      - -s -w -buildid=
+      - -X server-analytic/internal/cli.version={{ .Version }}
+      - -X server-analytic/internal/cli.commit={{ .ShortCommit }}
+      - -X 'server-analytic/internal/vulndb.trustedPubKey={{ .Env.SA_DB_PUBKEY }}'
+    goos: [linux, windows, darwin]
+    goarch: [amd64, arm64, "386", arm]
+    goarm: ["6", "7"]
+    ignore:
+      - { goos: darwin, goarch: "386" }
+      - { goos: darwin, goarch: arm }
+      - { goos: windows, goarch: arm }
+  # Consola de análisis local (spec 008): binario aparte para que el análisis siga sin red.
+  - id: console
+    main: ./cmd/server-analytic-console
+    binary: server-analytic-console
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    ldflags:
+      - -s -w -buildid=
+      - -X server-analytic/internal/console.version={{ .Version }}
+    goos: [linux, windows, darwin]
+    goarch: [amd64, arm64, "386", arm]
+    goarm: ["6", "7"]
+    ignore:
+      - { goos: darwin, goarch: "386" }
+      - { goos: darwin, goarch: arm }
+      - { goos: windows, goarch: arm }
+
+archives:
+  - id: main
+    ids: [main, console]
+    name_template: "server-analytic_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
+    formats: [tar.gz]
+    format_overrides: [{ goos: windows, formats: [zip] }]
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+# SBOM CycloneDX por archive.
+sboms:
+  - id: cdx
+    artifacts: archive
+    cmd: cyclonedx-gomod
+    args: ["app", "-json", "-output", "$document", "-main", "cmd/server-analytic"]
+    documents: ["{{ .ArtifactName }}.cdx.json"]
+  # La consola viaja en el mismo archive que main: su SBOM va aparte, por binario.
+  - id: cdx-console
+    artifacts: binary
+    ids: [console]
+    cmd: cyclonedx-gomod
+    args: ["app", "-json", "-output", "$document", "-main", "cmd/server-analytic-console"]
+    documents: ["{{ .ArtifactName }}.cdx.json"]
+
+# Firma minisign de checksums.txt (cubre todos los binarios).
+signs:
+  - id: minisign
+    cmd: minisign
+    args: ["-Sm", "${artifact}", "-s", "{{ .Env.SA_SIGN_KEY }}", "-x", "${signature}"]
+    signature: "${artifact}.minisig"
+    artifacts: checksum
+
+release:
+  draft: true

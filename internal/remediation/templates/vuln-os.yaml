@@ -1,0 +1,138 @@
+- rule_id: SA-VULN-OS-001
+  risk: "El paquete {{.Package}} {{.Version}} tiene la vulnerabilidad conocida {{.VulnID}}{{if .Summary}} ({{.Summary}}){{end}}. Un atacante podría aprovecharla si el componente está en uso o expuesto."
+  verification:
+    description: "Confirmar que la versión instalada es igual o mayor a la corregida ({{.FixedVersion}})."
+  variants:
+    debian:
+      steps:
+        - description: "Actualizar el índice de paquetes."
+          command: "sudo apt-get update"
+          requires_admin: true
+        - description: "{{if .FixedVersion}}Actualizar {{.Package}} a la versión corregida ({{.FixedVersion}}).{{else}}Aún no hay versión corregida publicada: mantenga {{.Package}} actualizado, reduzca la exposición del servicio que lo usa y vuelva a analizar tras la próxima actualización.{{end}}"
+          command: "sudo apt-get install --only-upgrade {{.Package}}"
+          requires_admin: true
+        - description: "Reiniciar los servicios que usan la librería (o el equipo si es el kernel/libc)."
+          command: "sudo needrestart -r l || sudo systemctl daemon-reexec"
+          requires_admin: true
+          notes: "Programe una ventana de mantenimiento si el paquete es crítico."
+      verification:
+        description: "La versión instalada debe ser >= {{.FixedVersion}}."
+        command: "dpkg-query -W -f='${Version}\\n' {{.Package}}"
+    rhel:
+      steps:
+        - description: "Actualizar {{.Package}} a la versión corregida{{if .FixedVersion}} ({{.FixedVersion}}){{end}}."
+          command: "sudo {{.PkgMgr}} upgrade -y {{.Package}}"
+          requires_admin: true
+        - description: "Verificar si se requiere reiniciar servicios o el equipo."
+          command: "sudo needs-restarting -r || sudo {{.PkgMgr}} needs-restarting -r"
+          requires_admin: true
+      verification:
+        description: "La versión instalada debe ser >= {{.FixedVersion}}."
+        command: "rpm -q {{.Package}}"
+    oracle:
+      steps:
+        - description: "Actualizar {{.Package}} desde los repositorios de Oracle Linux."
+          command: "sudo {{.PkgMgr}} upgrade -y {{.Package}}"
+          requires_admin: true
+      verification:
+        description: "La versión instalada debe ser >= {{.FixedVersion}}."
+        command: "rpm -q {{.Package}}"
+    amazon:
+      steps:
+        - description: "Aplicar las actualizaciones de seguridad de Amazon Linux para {{.Package}}."
+          command: "sudo {{.PkgMgr}} update -y --security {{.Package}}"
+          requires_admin: true
+      verification:
+        description: "La versión instalada debe ser >= {{.FixedVersion}}."
+        command: "rpm -q {{.Package}}"
+    suse:
+      steps:
+        - description: "Actualizar {{.Package}} con zypper."
+          command: "sudo zypper --non-interactive update {{.Package}}"
+          requires_admin: true
+      verification:
+        description: "La versión instalada debe ser >= {{.FixedVersion}}."
+        command: "rpm -q {{.Package}}"
+    alpine:
+      steps:
+        - description: "Actualizar el índice y {{.Package}}."
+          command: "sudo apk update && sudo apk upgrade {{.Package}}"
+          requires_admin: true
+      verification:
+        description: "La versión instalada debe ser >= {{.FixedVersion}}."
+        command: "apk info -v {{.Package}}"
+    arch:
+      steps:
+        - description: "Actualizar el sistema completo (Arch no soporta actualizaciones parciales)."
+          command: "sudo pacman -Syu"
+          requires_admin: true
+      verification:
+        description: "La versión instalada debe ser >= {{.FixedVersion}}."
+        command: "pacman -Q {{.Package}}"
+    windows:
+      steps:
+        - description: "Actualizar {{.Package}} desde el instalador o el canal oficial del fabricante."
+          requires_admin: true
+      verification:
+        description: "Confirmar la versión en Configuración > Aplicaciones."
+    darwin:
+      steps:
+        - description: "Actualizar {{.Package}} (App Store, el actualizador de la app o Homebrew)."
+          command: "brew upgrade {{.Package}}"
+      verification:
+        description: "Confirmar la versión instalada."
+        command: "brew list --versions {{.Package}}"
+    generic:
+      steps:
+        - description: "Actualice {{.Package}} a la versión {{.FixedVersion}} o posterior con el gestor de paquetes del sistema."
+          requires_admin: true
+
+- rule_id: SA-VULN-OS-002
+  applies_to: [linux]
+  risk: "Quedaron instalados paquetes de kernels anteriores al que está en ejecución ({{.Running}}). No se usan, pero ocupan espacio, confunden el inventario y pueden volver a arrancarse por error."
+  verification:
+    description: "Solo debe quedar el kernel en ejecución (y, opcionalmente, el anterior como respaldo)."
+  variants:
+    debian:
+      steps:
+        - description: "Eliminar kernels antiguos que ya no se usan."
+          command: "sudo apt-get autoremove --purge"
+          requires_admin: true
+    rhel: &rpm_kernels
+      steps:
+        - description: "Conservar solo los 2 kernels más recientes."
+          command: "sudo {{.PkgMgr}} remove --oldinstallonly --setopt installonly_limit=2 kernel"
+          requires_admin: true
+    oracle: *rpm_kernels
+    amazon: *rpm_kernels
+    linux:
+      steps:
+        - description: "Desinstale los paquetes de kernels antiguos con el gestor de paquetes."
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Desinstale los kernels antiguos."
+
+- rule_id: SA-VULN-OS-003
+  risk: "{{.Package}} {{.Version}} tiene {{.Count}} vulnerabilidades conocidas para las que el fabricante aún no publicó corrección (o decidió no corregirlas en esta versión). No hay una actualización que aplicar hoy, pero el riesgo existe."
+  verification:
+    description: "Volver a analizar tras cada actualización del sistema: las vulnerabilidades corregidas pasarán a la lista de acciones."
+  variants:
+    linux:
+      steps:
+        - description: "Mantener el sistema actualizado: cuando el fabricante publique la corrección, este hallazgo se convertirá en una acción concreta."
+          command: "sudo {{.PkgMgr}} upgrade"
+          requires_admin: true
+        - description: "Si el paquete no es necesario, desinstalarlo elimina el riesgo."
+          command: "sudo {{.Remove}} {{.Package}}"
+          requires_admin: true
+        - description: "Si es necesario y está expuesto, reducir la exposición (firewall, desactivar funciones no usadas) y revisar el detalle de cada CVE en el reporte."
+    windows:
+      steps:
+        - description: "Mantener {{.Package}} actualizado y reducir su exposición hasta que haya corrección."
+    darwin:
+      steps:
+        - description: "Mantener {{.Package}} actualizado y reducir su exposición hasta que haya corrección."
+    generic:
+      steps:
+        - description: "Mantenga {{.Package}} actualizado; aún no hay corrección publicada."

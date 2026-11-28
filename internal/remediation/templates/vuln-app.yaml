@@ -1,0 +1,30 @@
+- rule_id: SA-VULN-APP-001
+  risk: "La dependencia {{.Package}} {{.Version}} ({{.Ecosystem}}) usada en {{.Path}} tiene la vulnerabilidad conocida {{.VulnID}}{{if .Summary}} ({{.Summary}}){{end}}."
+  verification:
+    description: "Reconstruir/redeplegar la aplicación y volver a ejecutar el análisis: la dependencia debe estar en {{.FixedVersion}} o superior."
+  variants:
+    linux:
+      steps:
+        - description: "Ir al directorio del proyecto: {{.ProjectDir}}"
+          command: "cd {{.ProjectDir}}"
+        - description: "Actualizar {{.Package}} a la versión corregida{{if .FixedVersion}} ({{.FixedVersion}}){{end}}."
+          command: "{{.FixCommand}}"
+        - description: "Ejecutar las pruebas de la aplicación y redeplegarla con el lockfile actualizado."
+          notes: "Si la dependencia es transitiva, actualice el paquete que la trae o use overrides/resolutions."
+    windows:
+      steps:
+        - description: "Ir al directorio del proyecto: {{.ProjectDir}}"
+          command: "cd \"{{.ProjectDir}}\""
+        - description: "Actualizar {{.Package}} a la versión corregida{{if .FixedVersion}} ({{.FixedVersion}}){{end}}."
+          command: "{{.FixCommand}}"
+        - description: "Ejecutar las pruebas de la aplicación y redeplegarla con el lockfile actualizado."
+    darwin:
+      steps:
+        - description: "Ir al directorio del proyecto: {{.ProjectDir}}"
+          command: "cd {{.ProjectDir}}"
+        - description: "Actualizar {{.Package}} a la versión corregida{{if .FixedVersion}} ({{.FixedVersion}}){{end}}."
+          command: "{{.FixCommand}}"
+        - description: "Ejecutar las pruebas de la aplicación y redeplegarla con el lockfile actualizado."
+    generic:
+      steps:
+        - description: "Actualice {{.Package}} a {{.FixedVersion}} o posterior en {{.ProjectDir}}."

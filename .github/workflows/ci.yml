@@ -1,0 +1,79 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-2022, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: make tools
+        shell: bash
+      - run: make test lint vuln-check
+        shell: bash
+
+  # Modo Apply con el gestor de paquetes real (specs/003, T043). Si pasa, se agregan
+  # "darwin" y "windows" a fixplan.VerifiedFamilies; mientras tanto quedan como guía.
+  apply:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            pkg: hello
+            prep: brew install hello
+          - os: windows-2022
+            pkg: jqlang.jq
+            prep: winget install --id jqlang.jq --version 1.6 --silent --accept-source-agreements --accept-package-agreements
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: ${{ matrix.prep }}
+      - run: go test -tags applyci -count=1 -v ./tests/applyci/
+        env:
+          SA_APPLYCI_PKG: ${{ matrix.pkg }}
+
+  qemu-32bit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - goarch: "386"
+          - goarch: arm
+            goarm: "7"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: go test (${{ matrix.goarch }})
+        env:
+          GOARCH: ${{ matrix.goarch }}
+          GOARM: ${{ matrix.goarm }}
+          CGO_ENABLED: "0"
+        run: go test ./...
+
+  nonet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: sudo apt-get update && sudo apt-get install -y strace
+      - run: make verify-nonet

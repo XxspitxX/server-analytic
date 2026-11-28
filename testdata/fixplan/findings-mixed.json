@@ -1,0 +1,2074 @@
+[
+ {
+  "fingerprint": "0270da4daac514f30bece5788a87ad7b800f59476d0d7e6f70d4b61fbc4f5e9e",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-0",
+  "severity": "critical",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.10-1"
+  }
+ },
+ {
+  "fingerprint": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-1",
+  "severity": "critical",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.11-1"
+  }
+ },
+ {
+  "fingerprint": "fb04dcb6970e4c3d1873de51fd5a50d7bb46b3383113602665c350ec40b5f990",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-2",
+  "severity": "critical",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.12-1"
+  }
+ },
+ {
+  "fingerprint": "e0d2747b9ab7abb6eb65e0373fa1b428a28bd6d8a2380106dcc080f58005ee14",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-3",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.13-1"
+  }
+ },
+ {
+  "fingerprint": "8e38a1ea5c681c8e9a08f1af465f1f07d33d931de8f71af45ecbe957751c9a86",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-4",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.14-1"
+  }
+ },
+ {
+  "fingerprint": "ee8616502dd081f3f250cdef1b5f1c40a7be6b5eedd5936f26dccb2c5e312131",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-5",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.15-1"
+  }
+ },
+ {
+  "fingerprint": "3e8286044388886ee0875bb280f40fc655f55c2016794d6eee8a6012f9555f29",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-6",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.10-1"
+  }
+ },
+ {
+  "fingerprint": "22a706ae67234e9fce89f07dead8e03e2c9d2e3a3eafa30c86fae1508074a672",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-7",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.11-1"
+  }
+ },
+ {
+  "fingerprint": "147e82faca64a021f4af180c2acbeaa8be6a43478105110702869e353cda8c46",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-8",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.12-1"
+  }
+ },
+ {
+  "fingerprint": "45e56db55964c2ea7d66590766543379f642ce975df6db1a730e5d88558ea6fa",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-9",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.13-1"
+  }
+ },
+ {
+  "fingerprint": "ce9ad9e64710577437be7e6c3a5aba1737bd69d314cdabcd078e5356c64daf81",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-10",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.14-1"
+  }
+ },
+ {
+  "fingerprint": "0eee3a0bb608847ca1ac05a7689e07f625d04045c0146025136a545ec9ccbc09",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-11",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.15-1"
+  }
+ },
+ {
+  "fingerprint": "2ab8c63a63b208bd8731b8b32ef3126e9b8bc67469661b3d2621bad70ddc9522",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-12",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.10-1"
+  }
+ },
+ {
+  "fingerprint": "9c2f7f2c69f91be9c07e433180170d05d81e6c9ef6df77c3bb89ce62078cfd29",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-13",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.11-1"
+  }
+ },
+ {
+  "fingerprint": "c4434080afdaeb4edd1ce5b5de72edc8272c10921b62670a7684f067f5cccfd8",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-14",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.12-1"
+  }
+ },
+ {
+  "fingerprint": "afbcc5b5c6d6b10afa774b866e1adecdd26aece8dd50dc9e85a13a324b410836",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-15",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.13-1"
+  }
+ },
+ {
+  "fingerprint": "061502fb4d6e55bbb43de53a2d7fb73f0f2a98ef70aef00e8bf812e889ef574d",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-16",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.14-1"
+  }
+ },
+ {
+  "fingerprint": "8b6b767c3df161e7401893c1f1056156911475cdc3bcbfe29c54865995c03dac",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-17",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.15-1"
+  }
+ },
+ {
+  "fingerprint": "a633b01aa452bb85d7c218221ad1ba659e5a060ff55a1a7113350b77290a29b4",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-18",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.10-1"
+  }
+ },
+ {
+  "fingerprint": "88662ab87ecb5884e6688116bd0fb4f9e049672582ff1bf8816767869882581a",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-19",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.11-1"
+  }
+ },
+ {
+  "fingerprint": "947162f1b37ea74e53f6086a197d6c749c6f094020cd0bc236d496c3754ce80c",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-20",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.12-1"
+  }
+ },
+ {
+  "fingerprint": "0e4a1b71a8e1df8f87a964dcc0b897b7ac458787a86aca82fac375369863e94d",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-21",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.13-1"
+  }
+ },
+ {
+  "fingerprint": "0b8fc9580cdd4e33bc5c14db43f6dbb412e76e2b843bfac07f91b16cd6d4f5d0",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-22",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.14-1"
+  }
+ },
+ {
+  "fingerprint": "6f568a7e009178d11fe5261f16b47ae3fee3a15f88e2fd7cf5ab6f2449579b3b",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-23",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.15-1"
+  }
+ },
+ {
+  "fingerprint": "c747f3646963f5be94a54bdbbbc15ee7e635abdaa97cd1d398a598a8281131d3",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-24",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.10-1"
+  }
+ },
+ {
+  "fingerprint": "f09116e554021da514197565eca30ad057a688726e52f1d5361afb3ab20330a4",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-25",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.11-1"
+  }
+ },
+ {
+  "fingerprint": "ed89c3d6b5ceb43c540c9096e4395df6af53a07f96be3480339d24ddd275e9b1",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-26",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.12-1"
+  }
+ },
+ {
+  "fingerprint": "f02c465bbc8626047ce0b4cc44a8bedf8b58820c9cc378917cd1ee5639321886",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-27",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.13-1"
+  }
+ },
+ {
+  "fingerprint": "5904912825f5be2c5a9088d0ee1cbe03eb86e11ca45e1f26927d9197c5e4ad97",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-28",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.14-1"
+  }
+ },
+ {
+  "fingerprint": "8519f7987822bead348d47d95551e4f25bd5258b296796c59bd9a68c8feedb62",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-29",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.15-1"
+  }
+ },
+ {
+  "fingerprint": "0840d5a4c86aa1a0c3b1ef840c1599aa31e1f276431e2ec21ac3d391c370a246",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-30",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.10-1"
+  }
+ },
+ {
+  "fingerprint": "c7acc1c7811ed60617bfe6aeae1f22e2e4d572c9c5ce6fb48dd3679515782f8a",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-31",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.11-1"
+  }
+ },
+ {
+  "fingerprint": "60f840ebe562aefdfb0411ae1533bc14e12cf34de60dc27ef118898863a54e7f",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-32",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.12-1"
+  }
+ },
+ {
+  "fingerprint": "2c515241b96823b32e92d4c12083f3e3ed4a5fe53c5e5bc6b28b2925434d0bad",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-33",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.13-1"
+  }
+ },
+ {
+  "fingerprint": "8f8894cfd0d89135d5c3402cdbb7b93ba0a301e3465e9a86ad7146ae92edaf45",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-34",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.14-1"
+  }
+ },
+ {
+  "fingerprint": "8f5c345335630fb2ac505a65b0157e00dcf28c2e70b60c5742c1848ce7e305ab",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-35",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.15-1"
+  }
+ },
+ {
+  "fingerprint": "cca2d0a0feb38ddc0531cb388407d8291670fa0ad489fddbb8cfef950bb69d71",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-36",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.10-1"
+  }
+ },
+ {
+  "fingerprint": "bf95f2dfd64b8f0afb7e4a7afcdd76017eda96c285981d0e8883e8fcc3af037a",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-37",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.11-1"
+  }
+ },
+ {
+  "fingerprint": "75fdc13815609124c2f76fb4a86ad6b011a6fd5ac723517a7679fd63d43392f7",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-38",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.12-1"
+  }
+ },
+ {
+  "fingerprint": "7aa8a09ee84cf89c77a2e082cf8a60991835d64bde9dc5baddd96048a396b303",
+  "rule_id": "SA-VULN-OS-001",
+  "domain": "os_packages",
+  "title": "openssl CVE-39",
+  "severity": "high",
+  "priority_score": 70,
+  "evidence": {
+   "component": {
+    "name": "openssl",
+    "version": "3.0.2-1",
+    "ecosystem": "debian"
+   },
+   "fixed_version": "3.0.13-1"
+  }
+ },
+ {
+  "fingerprint": "e4223ed20d7ea5740a326e2b268ca6db91d041cf5194f577e393a8ba3b85d8e9",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin000.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin000.so"
+  }
+ },
+ {
+  "fingerprint": "ca0df2c95aa144c1d0ff2ff3c8f967fdc1de9ef0c4120b3726416701b519d619",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin001.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin001.so"
+  }
+ },
+ {
+  "fingerprint": "29c1b289e7522195b362e44f54e05470b69ad20540ab60a18a05e5bf6951f13d",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin002.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin002.so"
+  }
+ },
+ {
+  "fingerprint": "153812ae5fea0b73a011bf28bd7cea93644437c3fe3260b7b2d7e1e2f9f46bde",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin003.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin003.so"
+  }
+ },
+ {
+  "fingerprint": "2396a1256ac4b1c6849c931ddb8018bdd984bb2383be21bb819a33b95d8d603f",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin004.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin004.so"
+  }
+ },
+ {
+  "fingerprint": "b5f2031eb62e37c6d38287b38f83afeaed2665f0424eb3c29c1a38a596a13d57",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin005.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin005.so"
+  }
+ },
+ {
+  "fingerprint": "e341fcc488934e2578956254b5b7de15bdcc07eca1ae5d9877aeaaae523e6e19",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin006.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin006.so"
+  }
+ },
+ {
+  "fingerprint": "018c267d72f6381a2ec828ada8fb4995323745e5dce6222890ebac36f5323e68",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin007.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin007.so"
+  }
+ },
+ {
+  "fingerprint": "59360be607459a4cd3efe15db65685824902e82ac0f7374d648f814d14f1541b",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin008.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin008.so"
+  }
+ },
+ {
+  "fingerprint": "b3af560ffaf071918d8d64d6201533061cc1f9a76c6a2264b670fc1f0032f0d6",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin009.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin009.so"
+  }
+ },
+ {
+  "fingerprint": "133e572155b4e767b73366d3b7bd7fbd8a7b061da07a5ab352673ff307bb11e8",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin010.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin010.so"
+  }
+ },
+ {
+  "fingerprint": "bb85e451e092b31aedb250d1883a6dd8f7f8de1e302fa7167ab7f9044b0f8040",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin011.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin011.so"
+  }
+ },
+ {
+  "fingerprint": "a8274014a4c678f4a2a235d286cfca12c105bec6223eb318a8876aac4f2e1683",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin012.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin012.so"
+  }
+ },
+ {
+  "fingerprint": "eff39ccb2204a33ff345cb418a4ed45eb15a6bd24c90d09d7f37b68f6e958bf4",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin013.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin013.so"
+  }
+ },
+ {
+  "fingerprint": "ac3d1a916c1001ec24a7a3b6bdcd56b69181fcf97a8718fcbbc8df254067b0a2",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin014.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin014.so"
+  }
+ },
+ {
+  "fingerprint": "e3011a6950ece5ea44c0419cd907bf241224df0da3b4ad5d0129b9b09f18a429",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin015.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin015.so"
+  }
+ },
+ {
+  "fingerprint": "dfa9bda3f5c403add708446d0d1a29abb87adb3f5e34d344437d006cc39de640",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin016.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin016.so"
+  }
+ },
+ {
+  "fingerprint": "60b0cfe62d69e0ed78f7ce7e443bb4b853f1233229e95ab8e9b2c4105998dfd6",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin017.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin017.so"
+  }
+ },
+ {
+  "fingerprint": "46ed3fd080ad3849123b171805c100a9f1b223461571bf8e95bdd3366356be2a",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin018.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin018.so"
+  }
+ },
+ {
+  "fingerprint": "5c3f9f2dbbc0a17a1254423f19beb73a114429a7195570856b9a61fe0a807a60",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin019.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin019.so"
+  }
+ },
+ {
+  "fingerprint": "b98236d8cafd383b17becb1c5ecfdb23162ad7b74555fceac052387661f7fc00",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin020.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin020.so"
+  }
+ },
+ {
+  "fingerprint": "b8734faf726d77e6af0ae94ad87a1f852f6538d3e957a5e0ee0d067fc8f1ee6b",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin021.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin021.so"
+  }
+ },
+ {
+  "fingerprint": "f24882524fefbfb58007716060403ea7ba42aec69b4856852749dc1c15f7c12f",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin022.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin022.so"
+  }
+ },
+ {
+  "fingerprint": "1965a0ed71cf90544a84aabc1525f071ba180bf6b6a49e48ee2d47b080839415",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin023.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin023.so"
+  }
+ },
+ {
+  "fingerprint": "b8eb9bede31921daba6c9db54502a666de262a08135006eac1a0aeab631447a9",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin024.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin024.so"
+  }
+ },
+ {
+  "fingerprint": "ded9dbf2c7379bd51131b246e070b8e109f0c760b72808bbfb45b4fae5af3fb9",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin025.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin025.so"
+  }
+ },
+ {
+  "fingerprint": "92a4a485e5d1152b50eed43ec4ad1739797597c63ec2e52c46f260f8a2c02e6a",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin026.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin026.so"
+  }
+ },
+ {
+  "fingerprint": "25616549b384996653e6810f1f2190b2d85e50fd16c9ea410cb42f86e1399386",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin027.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin027.so"
+  }
+ },
+ {
+  "fingerprint": "154c3d70afdea4b7f5099e0631b20e48e8fa6809fe2f8efb8205a3b7127cab80",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin028.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin028.so"
+  }
+ },
+ {
+  "fingerprint": "76f303e69287d4f6835c4aaa34a7f5d4e0b3685dc30abd82460fd10aaddf4288",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin029.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin029.so"
+  }
+ },
+ {
+  "fingerprint": "e368b38d8763a32913c6bdf267644a0c7fd564f4a21013b2dd3a64c2efe99baf",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin030.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin030.so"
+  }
+ },
+ {
+  "fingerprint": "6a7ae7d44471f32f25589d92d79bd110b2d0d9cc73cb02e2fdc99716bd5b8d4a",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin031.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin031.so"
+  }
+ },
+ {
+  "fingerprint": "408c923f2ce40ac9accabd672158c79a8364b29813647f413b1481fb94bc39f5",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin032.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin032.so"
+  }
+ },
+ {
+  "fingerprint": "52a05e05cb41ab8e24076c0cb7500c7629bd93238d2d07480b5ac6ffc59fd191",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin033.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin033.so"
+  }
+ },
+ {
+  "fingerprint": "41e2c8098aab273600f099ea14f771bc9669db124f4daa89d9d90ec956e84ab9",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin034.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin034.so"
+  }
+ },
+ {
+  "fingerprint": "f08894861e20ec6e95dede8e2456a2ffa26acea7e7e8a3bdb35f330994a966e5",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin035.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin035.so"
+  }
+ },
+ {
+  "fingerprint": "0c331f4dab224850a5e2dee880ecf5ece7f4b764da2f026d5c1637e5e17e0f81",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin036.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin036.so"
+  }
+ },
+ {
+  "fingerprint": "d54cf624cc6b376ac5f98d7970c50a270c81cd5d8f94e3084070715671c0cb85",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin037.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin037.so"
+  }
+ },
+ {
+  "fingerprint": "95407b5c90f6d265c0bdf991121245278302439e21cba47c6920e66368846120",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin038.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin038.so"
+  }
+ },
+ {
+  "fingerprint": "685b40ee6454028e8d776ba1adcd745763f4975a9c17c01c3cf14f0e8ca864ac",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin039.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin039.so"
+  }
+ },
+ {
+  "fingerprint": "c93f032f21d1afe8d20dd6d9b2092b11514afaabae1f4989202965a9688f7f41",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin040.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin040.so"
+  }
+ },
+ {
+  "fingerprint": "eee904986b6dcee5d130f3c3a2c9f2cf6e759e257295e32c864f6a7bb4ceedb9",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin041.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin041.so"
+  }
+ },
+ {
+  "fingerprint": "a9b013d7d0cb5a6d393b3699cfdce1b8d1730a8d8a942eec2706ef53d7aa3833",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin042.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin042.so"
+  }
+ },
+ {
+  "fingerprint": "091e3d23c757b76b165f286563a25d795e68f9ab0290b8aadc36b25d313db9ac",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin043.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin043.so"
+  }
+ },
+ {
+  "fingerprint": "58f4ea5634519a7d3929d489b19af30f1fe55594cb1bebc09498cfe3cb662dbf",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin044.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin044.so"
+  }
+ },
+ {
+  "fingerprint": "f00900adf3872799b0d223cee3b32685094d1673a4bfe316e38b5024cfced68b",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin045.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin045.so"
+  }
+ },
+ {
+  "fingerprint": "f821ac9946989dd7ed372c121a2aac0380cc4512da6addf156b29ce605d77480",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin046.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin046.so"
+  }
+ },
+ {
+  "fingerprint": "bf3512a12d595eca014f825a110ef419d51c627aa0e36a0cf9de7af3452e27eb",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin047.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin047.so"
+  }
+ },
+ {
+  "fingerprint": "184c8418bce61c23f46ed2bd172cddc791607795d7f151eb503b3d78afa8b2eb",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin048.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin048.so"
+  }
+ },
+ {
+  "fingerprint": "6ab8380073d901a6c02143661de8f92a802df894ea9c16cd85fc7e9d3ac7f628",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin049.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin049.so"
+  }
+ },
+ {
+  "fingerprint": "bfc735e9a3e089aa6c7f2a058def19eab505d3112622fafe8a41ecbb17137758",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin050.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin050.so"
+  }
+ },
+ {
+  "fingerprint": "d4f500b1497d480c11959aa74396833de7795701d83749faa5df50d41512bc3a",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin051.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin051.so"
+  }
+ },
+ {
+  "fingerprint": "c341c057ed1bb93928361272127fd684442a456efeb9079a4460a15c3e1cb002",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin052.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin052.so"
+  }
+ },
+ {
+  "fingerprint": "3d30ae5e52f57193a37eb92cbf7ed775d3f632327481d542929833feb7710655",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin053.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin053.so"
+  }
+ },
+ {
+  "fingerprint": "7e4c0cba6d6989a6a0b3223c7d70bc3b414fbd9cd2e981a2edc80179c6e85900",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin054.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin054.so"
+  }
+ },
+ {
+  "fingerprint": "cbd08e45db8187553bf93cf8205067d19261fd6a18af391c3d4590296bc177a9",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin055.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin055.so"
+  }
+ },
+ {
+  "fingerprint": "2c6381b679069b7ef21bc27be6f8a5c403cdb98592863958bf636bbc5f575a6e",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin056.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin056.so"
+  }
+ },
+ {
+  "fingerprint": "473dfa9619749a29859283384887505b7c815ee5a51517c1f7f72221fc881cc3",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin057.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin057.so"
+  }
+ },
+ {
+  "fingerprint": "2d7a12c6735ea6bd935913ef2ff68202df4d506763dc6e26dfc097231474aabb",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin058.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin058.so"
+  }
+ },
+ {
+  "fingerprint": "7d64d3ce7d70352f852db5f0ff54b8176286764b98e0de1804cb6947777e4309",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin059.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin059.so"
+  }
+ },
+ {
+  "fingerprint": "d4fd6a3badbf83ebf4eab4a13ba7559fe4b79f168e5dfdb0c04ad369a88bc5a0",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin060.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin060.so"
+  }
+ },
+ {
+  "fingerprint": "ff997b0aea45ca51626e1e595a0527be5a883c42f9c82fb900bcbc3ac3906ed1",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin061.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin061.so"
+  }
+ },
+ {
+  "fingerprint": "76b282dcea926d4df47c5ab8eab43134549aea42261fd8bc570159b1c864f9b5",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin062.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin062.so"
+  }
+ },
+ {
+  "fingerprint": "b6767c810afb644967ec639226ba8ed41a73b9cf036cb954a60081408efaf5bf",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin063.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin063.so"
+  }
+ },
+ {
+  "fingerprint": "212f513d67196d29379daebefb5794a5520698a748a95a83cb2728c65f4a1282",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin064.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin064.so"
+  }
+ },
+ {
+  "fingerprint": "4a62acd8b5b1d8e54d2cb93c51d45d3ba2203e1fa44c9a1702de6bc953f58fab",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin065.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin065.so"
+  }
+ },
+ {
+  "fingerprint": "b9cf8ffd7f95c780d3f622ad1575eabdf70217259aa4c10066ff06dba8a243a1",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin066.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin066.so"
+  }
+ },
+ {
+  "fingerprint": "c53adff8a133c880df203e21df2cdadb2c53ac7a3d178a3cb4b6a74e58957d79",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin067.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin067.so"
+  }
+ },
+ {
+  "fingerprint": "2119a298ef5d744d39fd7f7826e1a115f8b9c8d4d9bb9ca03261b3d9c8ca2cb4",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin068.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin068.so"
+  }
+ },
+ {
+  "fingerprint": "e434d80fe6bf3c819bd600df275cadf1533ca050a1de0477801fd84a35536e72",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin069.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin069.so"
+  }
+ },
+ {
+  "fingerprint": "5c97af4d9b8c90df99be397a3b00c3bd4abe88b654c8dbb1d7034aea4f8f059b",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin070.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin070.so"
+  }
+ },
+ {
+  "fingerprint": "873d127277a97cb643973e85e19b7635e380e3351054049a5a3fa3324e91f29e",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin071.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin071.so"
+  }
+ },
+ {
+  "fingerprint": "23c72344a00a5b8707d5fd7839fde8f3eb237aafc7ca9233a236a292a611960d",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin072.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin072.so"
+  }
+ },
+ {
+  "fingerprint": "9d9453c97cae282fcb16c4efb6e4a6bd5745235d0053dd44252f18a9a2b655e5",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin073.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin073.so"
+  }
+ },
+ {
+  "fingerprint": "1606f254d43bf0c00dbc64d880f62e8a3e3331811966e3e9c04746e48bea9128",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin074.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin074.so"
+  }
+ },
+ {
+  "fingerprint": "14f2b03a3092e027ce7c34862aa29b1bba6d84f42770b5792feebf9ed9d8d2b6",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin075.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin075.so"
+  }
+ },
+ {
+  "fingerprint": "234d2f7f476d6658327d76aebfec3d5b4b2a5b4f94bf4e124a73d327a82fd617",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin076.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin076.so"
+  }
+ },
+ {
+  "fingerprint": "e41455594c94dcde65be2863f0cda7847133ff81b4b42a73c1d58c6ab9919fc7",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin077.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin077.so"
+  }
+ },
+ {
+  "fingerprint": "22ee17c5ab6def57d273f878694283c8018aeac9075d4eac5759db2411d61765",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin078.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin078.so"
+  }
+ },
+ {
+  "fingerprint": "948b70d2624207398215a943a3973418aab29fb2f7c6860424ef15f3fb0eba17",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin079.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin079.so"
+  }
+ },
+ {
+  "fingerprint": "27fe146f2258e3e453232f43614e41e5dd24175e19973659e0270618c9c03f6d",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin080.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin080.so"
+  }
+ },
+ {
+  "fingerprint": "3e2053c8f753006c23cc497a54f366a9ae081d2a8e8ad0f91f9a5a339fe4246e",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin081.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin081.so"
+  }
+ },
+ {
+  "fingerprint": "036f7e74fae78121ad50fb3f85c7adce550c4ec8b438f3c5d1c48f3c4558a166",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin082.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin082.so"
+  }
+ },
+ {
+  "fingerprint": "020e7d13459f879a01cfe1d465435e82e3ef2e36f5de81b1033fa45a5b5a06b1",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin083.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin083.so"
+  }
+ },
+ {
+  "fingerprint": "9b4ae941fc55b05fdaaf95bd9fcafed48cdeac3a91b4a7ca2854a7baa31f90f2",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin084.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin084.so"
+  }
+ },
+ {
+  "fingerprint": "3dd2d534a4c5f78f1a86743cb330ea0fc1d01da03d7ce7784e4319c3182d40a6",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin085.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin085.so"
+  }
+ },
+ {
+  "fingerprint": "79497c20846b20f913f5c33d14deef031c342439668570997c1f43a28418d04d",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin086.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin086.so"
+  }
+ },
+ {
+  "fingerprint": "4f7b74a5bc1ff359ed85f34c69c61f23a6191bbb93ae1825aa4c24fdbe4abe4b",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin087.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin087.so"
+  }
+ },
+ {
+  "fingerprint": "857f7320c909565b394d6d45c4551345168932563a739dfa4f4559a6a205e7b3",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin088.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin088.so"
+  }
+ },
+ {
+  "fingerprint": "16a6422823b8074ba56838a924ca1efeff26d6eea5fe5ca8f23af7508c88fea3",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin089.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin089.so"
+  }
+ },
+ {
+  "fingerprint": "8dd29067f8e340e9bf2daac2918bf6e22016335a740a3c7b87e4fc61371c23e4",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin090.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin090.so"
+  }
+ },
+ {
+  "fingerprint": "229f8aeaeeb175f34932f6f52e1ad9a4a807996586b5b2407ad5d7e89890931f",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin091.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin091.so"
+  }
+ },
+ {
+  "fingerprint": "23a897aa17919b8fbe4b3885b8c338e442e33bd90b559171a86ce82910317776",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin092.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin092.so"
+  }
+ },
+ {
+  "fingerprint": "85ee50c203f63e52b74042f445e09829b5693d995cd07e5b04077742fac3b261",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin093.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin093.so"
+  }
+ },
+ {
+  "fingerprint": "b39e324fc1314ac1d3b3f60085a2c434e7839a0b816f8b34ab5d3f2853430b11",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin094.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin094.so"
+  }
+ },
+ {
+  "fingerprint": "c9662610837777256905c68833b07a206d561fbdcb9a5472620d0364fa2b3251",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin095.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin095.so"
+  }
+ },
+ {
+  "fingerprint": "93aef535fd0a7ce854db0e71585cef18eeb8cec352c66c77b1d3077582133a4e",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin096.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin096.so"
+  }
+ },
+ {
+  "fingerprint": "c48aed937bce91010afdbcc3f3840525b33a276afe0dbb5187d56421bf6c9ba8",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin097.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin097.so"
+  }
+ },
+ {
+  "fingerprint": "635adee52fd591c0c5bacd576ca8751a2bcc92915aaec6390ceedd03ff201ad5",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin098.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin098.so"
+  }
+ },
+ {
+  "fingerprint": "d2b57312a398cade91f87987568b6dab779b81ee413abb224dc5abde69b7bce6",
+  "rule_id": "SA-MAL-HASH-001",
+  "domain": "malware",
+  "title": "Malware en /usr/lib/libfoo/plugin099.so",
+  "severity": "high",
+  "priority_score": 75,
+  "evidence": {
+   "path": "/usr/lib/libfoo/plugin099.so"
+  }
+ },
+ {
+  "fingerprint": "820d5d8baf762ec66dcd56fed15c78bf2798d4f9bd492f4553e99b4684865498",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f00.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f00.js"
+  }
+ },
+ {
+  "fingerprint": "676b8bb84ce7267dd520deca4811c8f10a53e636352f06987f42fe425acedd80",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f01.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f01.js"
+  }
+ },
+ {
+  "fingerprint": "0480a93d2e9b094b89e08e01976089ac18193af802c66b631cc8d2dc1bae8c88",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f02.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f02.js"
+  }
+ },
+ {
+  "fingerprint": "8721d664ef60096aa559e1aa6c72caf1facf5ce08b03aa6921ed9af5645d5466",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f03.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f03.js"
+  }
+ },
+ {
+  "fingerprint": "88450b082ec4df2fdccd3a626c6e489b31ef8cbf151bd543acf6e8890ffa1f49",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f04.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f04.js"
+  }
+ },
+ {
+  "fingerprint": "4a8456f10e37689778cef532ab6a73742a152d4481190ab31de5d6f3f32f329c",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f05.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f05.js"
+  }
+ },
+ {
+  "fingerprint": "2d8e452e1634cae42e17cc9ec974afed94029e20e98fde4444706e3efac1bf77",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f06.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f06.js"
+  }
+ },
+ {
+  "fingerprint": "6f5eba2319bd7584711fc21c2eb5d4bb863327bb7a5aec7ea92effdbf917cd8f",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f07.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f07.js"
+  }
+ },
+ {
+  "fingerprint": "104e736cd8917d320576a48e14897f5104701498e095b193156da22de66d7d38",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f08.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f08.js"
+  }
+ },
+ {
+  "fingerprint": "9d109e0c6a5ccedf2cd060f1437027e97d406cc9efb840b4a672deae19bade79",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f09.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f09.js"
+  }
+ },
+ {
+  "fingerprint": "796690d3d284ec098f0f30b58c66f95a70ac32e7c2ec38d39a504a29dc9f376b",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f10.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f10.js"
+  }
+ },
+ {
+  "fingerprint": "93c6cdd33a610f6c0c4372d7450a80dc03745b214a704bd257392c1e8b3043f4",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f11.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f11.js"
+  }
+ },
+ {
+  "fingerprint": "38e8289de72938d2d082d24158f2d6f3961d26de7e9736fbafcc3d07bc20f8f7",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f12.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f12.js"
+  }
+ },
+ {
+  "fingerprint": "f4f50ded403f5b85058cd4322887c5276c2f1c32c385c18c578020b7f482d2df",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f13.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f13.js"
+  }
+ },
+ {
+  "fingerprint": "ce5dfbf490efb0c5132dabef3377300b9f3a216bb5b064ff323d258c48e0301b",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f14.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f14.js"
+  }
+ },
+ {
+  "fingerprint": "bb0ec63bac973cad2d8735a0261ee386c9e1e7be6f4b6ac7d85c25ca754581da",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f15.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f15.js"
+  }
+ },
+ {
+  "fingerprint": "5b82a3069343d3c9ec3e471ee8a57f300595ab6d2de08d9d2a46bda2375c7fb4",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f16.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f16.js"
+  }
+ },
+ {
+  "fingerprint": "45415bc117ae92dd968f64dd9b8a35bb7c6a90a030422206fb99277460fa45ed",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f17.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f17.js"
+  }
+ },
+ {
+  "fingerprint": "55858555296ede56c89a74e708b5bddb7855bd91f47140a440618c0f2bd74c6d",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f18.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f18.js"
+  }
+ },
+ {
+  "fingerprint": "d236de400d44caff46fc640f1d3a898a6ed32b30983fa575f00bb77a1abc11a6",
+  "rule_id": "SA-MAL-YARA-001",
+  "domain": "malware",
+  "title": "YARA en /srv/app/node_modules/evil-pkg/dist/f19.js",
+  "severity": "high",
+  "priority_score": 65,
+  "evidence": {
+   "path": "/srv/app/node_modules/evil-pkg/dist/f19.js"
+  }
+ },
+ {
+  "fingerprint": "ad802efaa7d81c74a402a6ec57ae0c73649143125fa3a10792e4b25997306ce9",
+  "rule_id": "SA-NET-EXP-001",
+  "domain": "network_ports",
+  "title": "MySQL expuesto",
+  "severity": "high",
+  "priority_score": 80,
+  "evidence": {
+   "protocol": "tcp",
+   "port": 3306,
+   "address": "0.0.0.0"
+  }
+ },
+ {
+  "fingerprint": "c0949fa470cb2f047eb76c7ac1794ec684454aeb7f0f728b9183fe9784d3ade0",
+  "rule_id": "SA-NET-EXP-001",
+  "domain": "network_ports",
+  "title": "MySQL expuesto",
+  "severity": "high",
+  "priority_score": 80,
+  "evidence": {
+   "protocol": "tcp6",
+   "port": 3306,
+   "address": "0.0.0.0"
+  }
+ },
+ {
+  "fingerprint": "db87cee52504ca5732bad49ddb1d5b8551c011c1891996d58aacae47f66585ed",
+  "rule_id": "SA-HARD-SSH-001",
+  "domain": "hardening",
+  "title": "SSH control 0",
+  "severity": "medium",
+  "priority_score": 40,
+  "evidence": {
+   "target": "/etc/ssh/sshd_config"
+  }
+ },
+ {
+  "fingerprint": "33112ee14ee469c3eb52fe90322ec81dd404a0093d565a6d71ce77cbc8124e3b",
+  "rule_id": "SA-HARD-SSH-002",
+  "domain": "hardening",
+  "title": "SSH control 1",
+  "severity": "medium",
+  "priority_score": 40,
+  "evidence": {
+   "target": "/etc/ssh/sshd_config"
+  }
+ },
+ {
+  "fingerprint": "f998fe06afa0cfbe73e0449dc2b1698309e1b5714960f027b2858312b152c275",
+  "rule_id": "SA-HARD-SSH-003",
+  "domain": "hardening",
+  "title": "SSH control 2",
+  "severity": "medium",
+  "priority_score": 40,
+  "evidence": {
+   "target": "/etc/ssh/sshd_config"
+  }
+ },
+ {
+  "fingerprint": "97fb5f8538b89f6c1accfd19836b65a73b61fbc2e0cbf84bb858a0fffa3f1592",
+  "rule_id": "SA-HARD-SSH-004",
+  "domain": "hardening",
+  "title": "SSH control 3",
+  "severity": "medium",
+  "priority_score": 40,
+  "evidence": {
+   "target": "/etc/ssh/sshd_config"
+  }
+ },
+ {
+  "fingerprint": "e9590c04cea54beb769a96148583176605389b3a3809162f2fd6392b43fb8382",
+  "rule_id": "SA-HARD-SSH-005",
+  "domain": "hardening",
+  "title": "SSH control 4",
+  "severity": "medium",
+  "priority_score": 40,
+  "evidence": {
+   "target": "/etc/ssh/sshd_config"
+  }
+ },
+ {
+  "fingerprint": "acea77fd89c7fb586c8c7c612b53634c4571a40cf8b1bcecb002311210423f57",
+  "rule_id": "SA-HARD-SSH-006",
+  "domain": "hardening",
+  "title": "SSH control 5",
+  "severity": "medium",
+  "priority_score": 40,
+  "evidence": {
+   "target": "/etc/ssh/sshd_config"
+  }
+ },
+ {
+  "fingerprint": "414322309db5c06d090a2e922ccc3e00708c993b9b96405de127b7fd8da2dd21",
+  "rule_id": "SA-ACC-UID0-001",
+  "domain": "accounts",
+  "title": "UID 0 extra",
+  "severity": "critical",
+  "priority_score": 90,
+  "evidence": {
+   "user": "toor"
+  }
+ },
+ {
+  "fingerprint": "2544949914912fc3aa632837ed5ecf8701824c646a20f892a0e4773dac743c00",
+  "rule_id": "SA-PATCH-RBT-001",
+  "domain": "patch_level",
+  "title": "Reinicio pendiente",
+  "severity": "medium",
+  "priority_score": 30,
+  "evidence": {}
+ }
+]

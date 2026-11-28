@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://server-analytic.local/schemas/live-events/1.0.0",
+  "title": "server-analytic live event (NDJSON line)",
+  "description": "Cada línea de findings.ndjson y de stdout con --live-format=ndjson es un objeto de este esquema. Las líneas aparecen en orden de emisión. Cada evento 'finding' se escribe con fsync antes de mostrarse (FR-018c).",
+  "type": "object",
+  "required": ["v", "seq", "ts", "type"],
+  "properties": {
+    "v": { "const": 1 },
+    "seq": { "type": "integer", "minimum": 0, "description": "Consecutivo y monótono dentro de un scan" },
+    "ts": { "type": "string", "format": "date-time" },
+    "type": { "enum": ["scan_started", "domain_started", "finding", "progress", "warning", "domain_finished", "scan_finished"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "scan_started" } } },
+      "then": {
+        "required": ["scan_id", "host_id", "tool_version", "domains"],
+        "properties": {
+          "scan_id": { "type": "string" },
+          "host_id": { "type": "string" },
+          "tool_version": { "type": "string" },
+          "domains": { "type": "array", "items": { "type": "string" } },
+          "privilege": { "enum": ["admin", "limited"] },
+          "vulndb_version": { "type": ["string", "null"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "domain_started" } } },
+      "then": {
+        "required": ["domain"],
+        "properties": { "domain": { "type": "string" }, "items_total": { "type": ["integer", "null"] } }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "finding" } } },
+      "then": {
+        "required": ["finding"],
+        "properties": {
+          "finding": { "$ref": "https://server-analytic.local/schemas/report/1.0.0#/$defs/finding" },
+          "live_visible": { "type": "boolean", "description": "true si su severidad es mayor o igual que --live-min-severity" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "progress" } } },
+      "then": {
+        "required": ["elapsed_ms", "domains", "counts"],
+        "properties": {
+          "elapsed_ms": { "type": "integer" },
+          "domains": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "status": { "enum": ["pending", "running", "done", "partial", "failed", "skipped", "not_applicable"] },
+                "items_done": { "type": "integer" },
+                "items_total": { "type": ["integer", "null"] }
+              }
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "critical": { "type": "integer" }, "high": { "type": "integer" }, "medium": { "type": "integer" },
+              "low": { "type": "integer" }, "info": { "type": "integer" }
+            }
+          },
+          "percent": { "type": "integer", "minimum": 0, "maximum": 100, "description": "v1.1: avance global, monótono por análisis" },
+          "eta_ms": { "type": "integer", "minimum": 0, "description": "v1.1: estimación del tiempo restante; ausente mientras se estima" },
+          "current_domain": { "type": "string", "description": "v1.1: área en curso con más trabajo pendiente" }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "warning" } } },
+      "then": {
+        "required": ["code", "message"],
+        "properties": { "code": { "type": "string" }, "message": { "type": "string" }, "domain": { "type": "string" } }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "domain_finished" } } },
+      "then": {
+        "required": ["domain", "status", "findings_count", "duration_ms"],
+        "properties": {
+          "domain": { "type": "string" },
+          "status": { "enum": ["done", "partial", "failed", "not_applicable"] },
+          "findings_count": { "type": "integer" },
+          "duration_ms": { "type": "integer" },
+          "reason": { "type": ["string", "null"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "scan_finished" } } },
+      "then": {
+        "required": ["status", "exit_code"],
+        "properties": {
+          "status": { "enum": ["complete", "partial", "interrupted"] },
+          "exit_code": { "type": "integer" },
+          "report_path": { "type": ["string", "null"] }
+        }
+      }
+    }
+  ]
+}

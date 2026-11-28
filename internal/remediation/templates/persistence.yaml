@@ -1,0 +1,211 @@
+- rule_id: SA-PERS-LNX-001
+  applies_to: [linux]
+  risk: "La unidad systemd {{.Location}} ejecuta '{{.Target}}' ({{.Reasons}}). Una unidad maliciosa garantiza que el atacante vuelva a ejecutarse en cada arranque."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    linux:
+      steps:
+        - description: "Revisar la unidad y su binario."
+          command: "systemctl cat $(basename '{{.Location}}'); sudo ls -l $(echo '{{.Target}}' | awk '{print $1}')"
+          requires_admin: true
+        - description: "Si no es legítima: detenerla y deshabilitarla."
+          command: "sudo systemctl disable --now $(basename '{{.Location}}')"
+          requires_admin: true
+        - description: "Mover el archivo de la unidad a cuarentena y recargar systemd."
+          command: "sudo mv '{{.Location}}' /root/cuarentena/ && sudo systemctl daemon-reload"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-LNX-002
+  applies_to: [linux]
+  risk: "La tarea cron en {{.Location}}{{if .User}} (usuario {{.User}}){{end}} ejecuta '{{.Target}}' ({{.Reasons}})."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    linux:
+      steps:
+        - description: "Revisar la entrada de cron."
+          command: "sudo cat '{{.Location}}'"
+          requires_admin: true
+        - description: "Si no es legítima: eliminar la línea (crontab -e -u <usuario> o editar el archivo) y revisar el binario que ejecuta."
+          command: "sudo crontab -l -u {{.User}}"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-LNX-003
+  applies_to: [linux]
+  risk: "/etc/ld.so.preload carga '{{.Target}}' en TODOS los procesos del sistema: técnica típica de rootkits de espacio de usuario."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    linux:
+      steps:
+        - description: "Ver qué librería se precarga y quién es su dueño."
+          command: "cat /etc/ld.so.preload; ls -l {{.Target}}; dpkg -S {{.Target}} 2>/dev/null || rpm -qf {{.Target}}"
+          requires_admin: true
+        - description: "Si no es legítima: vaciar /etc/ld.so.preload desde un entorno de rescate y tratar el equipo como comprometido."
+          command: "sudo cp /etc/ld.so.preload /root/evidencia-ld.so.preload && sudo truncate -s0 /etc/ld.so.preload"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-LNX-004
+  applies_to: [linux]
+  risk: "El módulo del kernel '{{.Target}}' está cargado y no pertenece a ningún paquete: puede ser un driver de terceros o un rootkit de kernel."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    linux:
+      steps:
+        - description: "Ver información del módulo."
+          command: "modinfo $(echo '{{.Target}}' | awk '{print $1}')"
+          requires_admin: true
+        - description: "Si no es legítimo: descargarlo, impedir que se cargue y escalar a respuesta a incidentes."
+          command: "sudo modprobe -r $(echo '{{.Target}}' | awk '{print $1}') && echo 'blacklist '$(echo '{{.Target}}' | awk '{print $1}') | sudo tee /etc/modprobe.d/sa-blacklist.conf"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-LNX-005
+  applies_to: [linux]
+  risk: "El script de inicio {{.Location}} contiene comandos no estándar ({{.Reasons}})."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    linux:
+      steps:
+        - description: "Revisar el contenido del script."
+          command: "sudo cat '{{.Location}}'"
+          requires_admin: true
+        - description: "Eliminar las líneas no legítimas y dejar una copia como evidencia."
+          command: "sudo cp '{{.Location}}' /root/evidencia-$(basename '{{.Location}}')"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-LNX-006
+  applies_to: [linux]
+  risk: "La llave en {{.Location}} (usuario {{.User}}) fuerza el comando '{{.Target}}': puede ser una puerta trasera persistente."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    linux:
+      steps:
+        - description: "Revisar la llave y su comando forzado."
+          command: "sudo cat '{{.Location}}'"
+          requires_admin: true
+        - description: "Si no es legítima: eliminar la línea de authorized_keys y rotar credenciales del usuario."
+          command: "sudo sed -n '/command=/p' '{{.Location}}'"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-WIN-001
+  applies_to: [windows]
+  risk: "La clave de registro {{.Location}} inicia '{{.Target}}' en cada inicio de sesión ({{.Reasons}})."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    windows:
+      steps:
+        - description: "Ver el valor y el archivo al que apunta."
+          command: "Get-ItemProperty -Path 'Registry::{{.Location}}' | Format-List"
+          requires_admin: true
+        - description: "Si no es legítimo: exportar la clave como evidencia y eliminar el valor."
+          command: "Remove-ItemProperty -Path 'Registry::$(Split-Path '{{.Location}}')' -Name '{{.Name}}'"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-WIN-002
+  applies_to: [windows]
+  risk: "El servicio {{.Name}} ejecuta '{{.Target}}' fuera de Windows/Program Files."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    windows:
+      steps:
+        - description: "Revisar el servicio."
+          command: "Get-CimInstance Win32_Service -Filter \"Name='{{.Name}}'\" | Format-List Name,PathName,StartMode,State"
+          requires_admin: true
+        - description: "Si no es legítimo: detenerlo y deshabilitarlo."
+          command: "Stop-Service -Name '{{.Name}}' -Force; Set-Service -Name '{{.Name}}' -StartupType Disabled"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-WIN-003
+  applies_to: [windows]
+  risk: "La tarea programada {{.Location}} ejecuta '{{.Target}}' ({{.Reasons}})."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    windows:
+      steps:
+        - description: "Revisar la tarea."
+          command: "Get-ScheduledTask | Where-Object {$_.URI -like '*{{.Name}}*'} | Format-List *"
+          requires_admin: true
+        - description: "Si no es legítima: deshabilitarla y eliminarla."
+          command: "Disable-ScheduledTask -TaskName '{{.Name}}'; Unregister-ScheduledTask -TaskName '{{.Name}}' -Confirm:$false"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-WIN-004
+  applies_to: [windows]
+  risk: "El valor de Winlogon {{.Location}} fue modificado a '{{.Target}}': técnica de persistencia en el inicio de sesión."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    windows:
+      steps:
+        - description: "Restaurar el valor por defecto de Winlogon tras guardar evidencia."
+          command: "reg export 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' C:\\winlogon-evidencia.reg; Set-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name Shell -Value explorer.exe"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-WIN-005
+  applies_to: [windows]
+  risk: "La carpeta de inicio contiene '{{.Target}}', que se ejecuta en cada inicio de sesión."
+  verification:
+    description: "Volver a analizar: el mecanismo no debe aparecer o debe estar justificado."
+  variants:
+    windows:
+      steps:
+        - description: "Revisar y eliminar el acceso directo o programa de la carpeta de inicio si no es legítimo."
+          command: "Get-Item '{{.Location}}' | Format-List *"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine el mecanismo de persistencia {{.Location}} si no es legítimo."
+
+- rule_id: SA-PERS-MAC-001
+  applies_to: [darwin]
+  risk: "El agente launchd {{.Location}} ejecuta '{{.Target}}' ({{.Reasons}}) al iniciar el equipo o la sesión."
+  verification:
+    description: "Volver a analizar: el agente no debe aparecer."
+  variants:
+    darwin:
+      steps:
+        - description: "Revisar el plist y el programa que ejecuta."
+          command: "plutil -p '{{.Location}}'"
+        - description: "Si no es legítimo: descargarlo de launchd y mover el plist a cuarentena."
+          command: "sudo launchctl bootout system '{{.Location}}' 2>/dev/null; sudo mv '{{.Location}}' ~/cuarentena/"
+          requires_admin: true
+    generic:
+      steps:
+        - description: "Revise y elimine {{.Location}} si no es legítimo."

@@ -1,0 +1,219 @@
+{
+  "schema_version": "1.1.0",
+  "scan_id": "0192f0a0-0000-7000-8000-000000000001",
+  "tool": {
+    "name": "server-analytic",
+    "version": "1.0.0",
+    "flavor": "main"
+  },
+  "host": {
+    "host_id": "a3f1c2d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "hostname": "srv-01",
+    "os_family": "linux",
+    "os_name": "Ubuntu",
+    "os_version": "22.04",
+    "distro_family": "debian",
+    "distro_id": "ubuntu",
+    "kernel_version": "5.15.0",
+    "arch": "amd64",
+    "environment": "vm",
+    "eol": {
+      "is_eol": false,
+      "eol_date": "2027-06-01",
+      "source": "endoflife.date"
+    }
+  },
+  "started_at": "2026-11-19T10:00:00Z",
+  "finished_at": "2026-11-19T10:04:00Z",
+  "duration_ms": 240000,
+  "status": "complete",
+  "privilege": "admin",
+  "skipped_for_privilege": [],
+  "options": {
+    "domains_enabled": [
+      "network_ports"
+    ],
+    "full_disk": false,
+    "live_min_severity": "medium",
+    "cpus": 1
+  },
+  "vulndb": {
+    "version": "20261119.1",
+    "generated_at": "2026-11-19T06:00:00Z",
+    "age_days": 0,
+    "stale": false
+  },
+  "domains": [
+    {
+      "domain": "network_ports",
+      "status": "done",
+      "started_at": "2026-11-19T10:00:01Z",
+      "finished_at": "2026-11-19T10:00:02Z",
+      "findings_count": 1,
+      "items_inspected": 12,
+      "reason": null,
+      "limited_by": []
+    },
+    {
+      "domain": "malware",
+      "status": "skipped",
+      "started_at": null,
+      "finished_at": null,
+      "findings_count": 0,
+      "items_inspected": 0,
+      "reason": "desactivado por el operador",
+      "limited_by": []
+    }
+  ],
+  "findings": [
+    {
+      "fingerprint": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "rule_id": "SA-NET-EXP-002",
+      "domain": "network_ports",
+      "category": "Servicio expuesto",
+      "title": "Puerto de riesgo expuesto: redis-server en 0.0.0.0:6379",
+      "severity": "high",
+      "cvss": null,
+      "known_exploited": false,
+      "epss": null,
+      "exposure": "network_exposed",
+      "priority_score": 45,
+      "priority_band": "P3",
+      "evidence": {
+        "protocol": "tcp",
+        "address": "0.0.0.0",
+        "port": 6379,
+        "pid": 812,
+        "process_name": "redis-server"
+      },
+      "evidence_key": "tcp|6379|/usr/bin/redis-server",
+      "risk": "Redis expuesto a la red permite acceso sin autenticación.",
+      "remediation": {
+        "steps": [
+          {
+            "order": 1,
+            "description": "Limitar bind a 127.0.0.1",
+            "command": "sudo sed -i 's/^bind .*/bind 127.0.0.1/' /etc/redis/redis.conf",
+            "requires_admin": true,
+            "requires_reboot": false,
+            "notes": null
+          }
+        ],
+        "generic": false,
+        "os_family": "linux",
+        "distro_family": "debian"
+      },
+      "verification": {
+        "description": "El puerto ya no escucha en 0.0.0.0",
+        "command": "ss -ltnp | grep 6379"
+      },
+      "references": [
+        {
+          "type": "other",
+          "id": "redis-security"
+        }
+      ],
+      "detected_at": "2026-11-19T10:00:02Z",
+      "diff_status": null
+    }
+  ],
+  "components_with_vulns": [],
+  "summary": {
+    "by_severity": {
+      "critical": 0,
+      "high": 1,
+      "medium": 0,
+      "low": 0,
+      "info": 0
+    },
+    "by_domain": {
+      "network_ports": 1
+    },
+    "max_severity": "high",
+    "exit_code": 3
+  },
+  "diff": null,
+  "warnings": [],
+  "fix_plan": {
+    "fixes": [
+      {
+        "id": "FIX-3A9C1E",
+        "key": "pkg:debian:openssl",
+        "action": "upgrade",
+        "target": {
+          "kind": "package",
+          "name": "openssl",
+          "ecosystem": "debian"
+        },
+        "title": "Actualizar openssl a 3.0.15",
+        "to_version": "3.0.15",
+        "severity": "high",
+        "score": 80,
+        "counts": {
+          "critical": 0,
+          "high": 1,
+          "medium": 0,
+          "low": 0,
+          "info": 0,
+          "total": 1
+        },
+        "fingerprints": [
+          "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"
+        ],
+        "domains": [
+          "os_packages"
+        ],
+        "requires_admin": true,
+        "requires_reboot": false,
+        "applyable": true,
+        "fix_command": "sudo ./run.sh fix FIX-3A9C1E"
+      },
+      {
+        "id": "FIX-0C4D2E",
+        "key": "port:tcp:3306",
+        "action": "close_port",
+        "target": {
+          "kind": "port",
+          "name": "3306/tcp",
+          "port": 3306,
+          "proto": "tcp"
+        },
+        "title": "Cerrar el puerto 3306/tcp",
+        "severity": "medium",
+        "score": 40,
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 1,
+          "low": 0,
+          "info": 0,
+          "total": 1
+        },
+        "fingerprints": [
+          "x"
+        ],
+        "domains": [
+          "network_ports"
+        ],
+        "requires_admin": true,
+        "requires_reboot": false,
+        "applyable": false,
+        "guide_only_reason": "may cut access",
+        "fix_command": ""
+      }
+    ],
+    "totals": {
+      "fixes": 2,
+      "findings_covered": 2,
+      "by_severity": {
+        "critical": 0,
+        "high": 1,
+        "medium": 1,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "previous_scan_id": null,
+    "recap": null
+  }
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consola de análisis · emparejar</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="pair">
+<main class="pair-box">
+  <h1>Consola de análisis</h1>
+  <p>Escriba el <strong>código de emparejamiento</strong> que aparece en la terminal donde inició la consola.</p>
+  <form id="pair-form" autocomplete="off">
+    <label for="code">Código</label>
+    <input id="code" name="code" inputmode="numeric" maxlength="9" placeholder="1234-5678" required>
+    <button type="submit">Entrar</button>
+  </form>
+  <p id="pair-msg" class="msg" role="alert"></p>
+  <p class="muted">La consola solo atiende desde este equipo. El código vale una sola vez.</p>
+</main>
+<script src="/static/pair.js"></script>
+</body>
+</html>

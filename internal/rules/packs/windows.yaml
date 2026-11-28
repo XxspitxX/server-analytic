@@ -1,0 +1,615 @@
+# Generado por scripts/gen_rules.py: no editar a mano.
+- id: SA-HARD-WIN-001
+  cis_ref: 18.4.3
+  title: SMBv1 habilitado
+  severity: high
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters
+    name: SMB1
+    expect: '0'
+    missing: pass
+  risk: SMBv1 es el protocolo explotado por WannaCry/NotPetya (EternalBlue).
+  remediation:
+    windows:
+      steps:
+      - description: Deshabilitar SMBv1 en el servidor.
+        command: Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
+        requires_admin: true
+      - description: Quitar la característica SMB1.
+        command: Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
+        requires_admin: true
+        requires_reboot: true
+    generic:
+      steps:
+      - description: Deshabilitar SMBv1 en el servidor.
+  verification:
+    description: SMB1 debe estar deshabilitado.
+    command: Get-SmbServerConfiguration | Select-Object EnableSMB1Protocol
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-002
+  cis_ref: 18.10.57.3.9.4
+  title: RDP sin autenticación a nivel de red (NLA)
+  severity: high
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp
+    name: UserAuthentication
+    expect: '1'
+    missing: pass
+  risk: Sin NLA, el servicio RDP expone la pantalla de inicio de sesión y vulnerabilidades previas a la autenticación (p.ej. BlueKeep).
+  remediation:
+    windows:
+      steps:
+      - description: Exigir NLA para RDP.
+        command: Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name UserAuthentication -Value 1
+        requires_admin: true
+    generic:
+      steps:
+      - description: Exigir NLA para RDP.
+  verification:
+    description: UserAuthentication debe ser 1.
+    command: Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' | Select UserAuthentication
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-003
+  cis_ref: 18.6.4.4
+  title: Resolución de nombres LLMNR habilitada
+  severity: medium
+  check:
+    type: registry_value
+    key: HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient
+    name: EnableMulticast
+    expect: '0'
+    missing: fail
+  risk: LLMNR permite a un atacante en la red capturar hashes NTLM con herramientas como Responder.
+  remediation:
+    windows:
+      steps:
+      - description: Deshabilitar LLMNR por directiva.
+        command: New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient' -Force | Out-Null; Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient' -Name EnableMulticast -Value 0 -Type DWord
+        requires_admin: true
+    generic:
+      steps:
+      - description: Deshabilitar LLMNR por directiva.
+  verification:
+    description: EnableMulticast debe ser 0.
+    command: Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-004
+  cis_ref: 2.3.17.6
+  title: Control de cuentas de usuario (UAC) desactivado
+  severity: high
+  check:
+    type: registry_value
+    key: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: EnableLUA
+    expect: '1'
+    missing: pass
+  risk: Sin UAC todos los procesos de administradores corren con privilegios completos.
+  remediation:
+    windows:
+      steps:
+      - description: Activar UAC.
+        command: Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name EnableLUA -Value 1
+        requires_admin: true
+        requires_reboot: true
+    generic:
+      steps:
+      - description: Activar UAC.
+  verification:
+    description: EnableLUA debe ser 1.
+    command: Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' | Select EnableLUA
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-005
+  cis_ref: 2.3.17.2
+  title: UAC eleva sin pedir consentimiento a administradores
+  severity: medium
+  check:
+    type: registry_value
+    key: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: ConsentPromptBehaviorAdmin
+    expect: ''
+    missing: pass
+    op: in
+    values:
+    - '1'
+    - '2'
+    - '5'
+  risk: Elevar sin confirmación permite a malware obtener privilegios en silencio.
+  remediation:
+    windows:
+      steps:
+      - description: Pedir consentimiento en el escritorio seguro.
+        command: Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name ConsentPromptBehaviorAdmin -Value 2
+        requires_admin: true
+    generic:
+      steps:
+      - description: Pedir consentimiento en el escritorio seguro.
+  verification:
+    description: Confirmar el valor.
+    command: Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' | Select ConsentPromptBehaviorAdmin
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-006
+  cis_ref: 9.1.1
+  title: Firewall de Windows desactivado en algún perfil
+  severity: high
+  check:
+    type: command_output
+    command: netsh-fw
+    args:
+    - advfirewall
+    - show
+    - allprofiles
+    - state
+    pattern: (State|Estado)\s+(OFF|DESACTIVADO|Inactivo)
+    expect: absent
+    missing: skip
+  risk: Un perfil sin firewall expone todos los servicios del equipo en esa red.
+  remediation:
+    windows:
+      steps:
+      - description: Activar el firewall en los tres perfiles.
+        command: Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled True
+        requires_admin: true
+    generic:
+      steps:
+      - description: Activar el firewall en los tres perfiles.
+  verification:
+    description: Los tres perfiles deben estar activos.
+    command: Get-NetFirewallProfile | Select Name,Enabled
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-007
+  cis_ref: 18.10.43.10.2
+  title: Protección en tiempo real de Defender desactivada
+  severity: high
+  check:
+    type: registry_value
+    key: HKLM\SOFTWARE\Microsoft\Windows Defender\Real-Time Protection
+    name: DisableRealtimeMonitoring
+    expect: '1'
+    missing: pass
+    op: ne
+  risk: Sin protección en tiempo real el malware puede ejecutarse sin ser detectado.
+  remediation:
+    windows:
+      steps:
+      - description: Activar la protección en tiempo real.
+        command: Set-MpPreference -DisableRealtimeMonitoring $false
+        requires_admin: true
+      - description: Actualizar firmas y ejecutar un análisis rápido.
+        command: Update-MpSignature; Start-MpScan -ScanType QuickScan
+        requires_admin: true
+    generic:
+      steps:
+      - description: Activar la protección en tiempo real.
+  verification:
+    description: La protección debe estar activa.
+    command: Get-MpComputerStatus | Select RealTimeProtectionEnabled,AntivirusSignatureLastUpdated
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-008
+  cis_ref: 18.10.8.3
+  title: Ejecución automática (AutoRun) habilitada
+  severity: low
+  check:
+    type: registry_value
+    key: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
+    name: NoDriveTypeAutoRun
+    expect: '255'
+    missing: fail
+  risk: AutoRun permite que medios extraíbles ejecuten código al conectarse.
+  remediation:
+    windows:
+      steps:
+      - description: Desactivar AutoRun en todas las unidades.
+        command: New-Item 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' -Force | Out-Null; Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' -Name NoDriveTypeAutoRun -Value 255 -Type DWord
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desactivar AutoRun en todas las unidades.
+  verification:
+    description: NoDriveTypeAutoRun debe ser 255.
+    command: Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-009
+  cis_ref: 18.4.8
+  title: WDigest guarda credenciales en memoria
+  severity: high
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest
+    name: UseLogonCredential
+    expect: '0'
+    missing: pass
+  risk: Con WDigest activo las contraseñas quedan en texto plano en memoria y herramientas como Mimikatz las extraen.
+  remediation:
+    windows:
+      steps:
+      - description: Desactivar WDigest.
+        command: Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest' -Name UseLogonCredential -Value 0 -Type DWord
+        requires_admin: true
+    generic:
+      steps:
+      - description: Desactivar WDigest.
+  verification:
+    description: UseLogonCredential debe ser 0.
+    command: Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest'
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-010
+  cis_ref: 2.3.11.6
+  title: Se almacenan hashes LM
+  severity: medium
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Control\Lsa
+    name: NoLMHash
+    expect: '1'
+    missing: pass
+  risk: Los hashes LM se rompen en segundos.
+  remediation:
+    windows:
+      steps:
+      - description: Impedir el almacenamiento de hashes LM.
+        command: Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' -Name NoLMHash -Value 1 -Type DWord
+        requires_admin: true
+      - description: Cambiar las contraseñas existentes para eliminar los hashes LM ya guardados.
+        requires_admin: true
+    generic:
+      steps:
+      - description: Impedir el almacenamiento de hashes LM.
+  verification:
+    description: NoLMHash debe ser 1.
+    command: Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' | Select NoLMHash
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-011
+  cis_ref: 2.3.11.7
+  title: Se permite autenticación NTLMv1/LM
+  severity: medium
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Control\Lsa
+    name: LmCompatibilityLevel
+    expect: '5'
+    missing: fail
+    op: ge
+  risk: NTLMv1 y LM permiten capturar y romper credenciales en la red.
+  remediation:
+    windows:
+      steps:
+      - description: Aceptar solo NTLMv2.
+        command: Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' -Name LmCompatibilityLevel -Value 5 -Type DWord
+        requires_admin: true
+        notes: Verifique compatibilidad con equipos muy antiguos antes de aplicarlo.
+    generic:
+      steps:
+      - description: Aceptar solo NTLMv2.
+  verification:
+    description: LmCompatibilityLevel debe ser 5.
+    command: Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' | Select LmCompatibilityLevel
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-012
+  cis_ref: 2.3.10.2
+  title: Acceso anónimo a enumeración de cuentas permitido
+  severity: medium
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Control\Lsa
+    name: RestrictAnonymous
+    expect: '1'
+    missing: fail
+    op: ge
+  risk: La enumeración anónima revela usuarios y recursos compartidos a cualquiera en la red.
+  remediation:
+    windows:
+      steps:
+      - description: Restringir el acceso anónimo.
+        command: Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' -Name RestrictAnonymous -Value 1 -Type DWord
+        requires_admin: true
+    generic:
+      steps:
+      - description: Restringir el acceso anónimo.
+  verification:
+    description: RestrictAnonymous debe ser >= 1.
+    command: Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' | Select RestrictAnonymous
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-013
+  cis_ref: 2.3.9.2
+  title: El servidor SMB no exige firma
+  severity: medium
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters
+    name: RequireSecuritySignature
+    expect: '1'
+    missing: fail
+  risk: Sin firma SMB es posible el relay NTLM y la manipulación de tráfico SMB.
+  remediation:
+    windows:
+      steps:
+      - description: Exigir firma SMB en el servidor.
+        command: Set-SmbServerConfiguration -RequireSecuritySignature $true -Force
+        requires_admin: true
+    generic:
+      steps:
+      - description: Exigir firma SMB en el servidor.
+  verification:
+    description: RequireSecuritySignature debe ser True.
+    command: Get-SmbServerConfiguration | Select RequireSecuritySignature
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-014
+  cis_ref: 18.10.40.1
+  title: PowerShell 2.0 presente
+  severity: low
+  check:
+    type: registry_value
+    key: HKLM\SOFTWARE\Microsoft\PowerShell\1\PowerShellEngine
+    name: PowerShellVersion
+    expect: '2.0'
+    missing: pass
+    op: ne
+  risk: 'PowerShell 2.0 no tiene registro de scripts ni AMSI: los atacantes lo usan para evadir detección.'
+  remediation:
+    windows:
+      steps:
+      - description: Quitar PowerShell 2.0.
+        command: Disable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -NoRestart
+        requires_admin: true
+    generic:
+      steps:
+      - description: Quitar PowerShell 2.0.
+  verification:
+    description: La característica debe estar deshabilitada.
+    command: Get-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-015
+  cis_ref: 17.5.1
+  title: No se auditan los inicios de sesión
+  severity: medium
+  check:
+    type: command_output
+    command: auditpol
+    args:
+    - /get
+    - /category:*
+    pattern: ^\s*(Logon|Inicio de sesión)\s+(No Auditing|Sin auditoría)
+    expect: absent
+    missing: skip
+  risk: Sin auditoría de inicios de sesión no hay rastro de accesos ni de fuerza bruta.
+  remediation:
+    windows:
+      steps:
+      - description: Auditar éxitos y fallos de inicio de sesión.
+        command: auditpol /set /subcategory:"Logon" /success:enable /failure:enable
+        requires_admin: true
+    generic:
+      steps:
+      - description: Auditar éxitos y fallos de inicio de sesión.
+  verification:
+    description: La subcategoría Logon debe auditar éxito y error.
+    command: auditpol /get /subcategory:"Logon"
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-016
+  cis_ref: ''
+  title: Unidad del sistema sin cifrado BitLocker
+  severity: medium
+  check:
+    type: command_output
+    command: manage-bde
+    args:
+    - -status
+    - 'C:'
+    pattern: (Protection Status|Estado de protección):\s+(Protection On|Protección activada)
+    expect: present
+    missing: skip
+  risk: Sin cifrado, el robo o la copia del disco expone todos los datos y credenciales en caché.
+  remediation:
+    windows:
+      steps:
+      - description: Activar BitLocker en la unidad del sistema (requiere TPM o contraseña de arranque).
+        command: Enable-BitLocker -MountPoint 'C:' -EncryptionMethod XtsAes256 -TpmProtector
+        requires_admin: true
+        requires_reboot: true
+        notes: Guarde la clave de recuperación en un lugar seguro antes de cifrar.
+    generic:
+      steps:
+      - description: Activar BitLocker en la unidad del sistema (requiere TPM o contraseña de arranque).
+  verification:
+    description: La protección debe estar activada.
+    command: 'manage-bde -status C:'
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-017
+  cis_ref: '5.27'
+  title: Servicio Registro remoto habilitado
+  severity: low
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Services\RemoteRegistry
+    name: Start
+    expect: '4'
+    missing: pass
+  risk: El registro remoto permite consultar y modificar el registro desde la red.
+  remediation:
+    windows:
+      steps:
+      - description: Deshabilitar el servicio Registro remoto.
+        command: Stop-Service RemoteRegistry -Force; Set-Service RemoteRegistry -StartupType Disabled
+        requires_admin: true
+    generic:
+      steps:
+      - description: Deshabilitar el servicio Registro remoto.
+  verification:
+    description: El servicio debe estar deshabilitado.
+    command: Get-Service RemoteRegistry | Select Status,StartType
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-018
+  cis_ref: '5.29'
+  title: Servicio de cola de impresión activo
+  severity: low
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Services\Spooler
+    name: Start
+    expect: '4'
+    missing: pass
+  risk: El servicio de impresión ha tenido vulnerabilidades críticas (PrintNightmare) y no se necesita en la mayoría de servidores.
+  remediation:
+    windows:
+      steps:
+      - description: Deshabilitar la cola de impresión si el servidor no imprime.
+        command: Stop-Service Spooler -Force; Set-Service Spooler -StartupType Disabled
+        requires_admin: true
+    generic:
+      steps:
+      - description: Deshabilitar la cola de impresión si el servidor no imprime.
+  verification:
+    description: El servicio debe estar deshabilitado.
+    command: Get-Service Spooler | Select Status,StartType
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-019
+  cis_ref: ''
+  title: TLS 1.0 habilitado en el servidor
+  severity: medium
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0\Server
+    name: Enabled
+    expect: '0'
+    missing: fail
+  risk: TLS 1.0 es obsoleto y vulnerable a ataques criptográficos.
+  remediation:
+    windows:
+      steps:
+      - description: Deshabilitar TLS 1.0 (servidor).
+        command: New-Item 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0\Server' -Force | Out-Null; Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0\Server' -Name Enabled -Value 0 -Type DWord
+        requires_admin: true
+        requires_reboot: true
+        notes: Verifique que clientes y aplicaciones soporten TLS 1.2+ antes de aplicarlo.
+    generic:
+      steps:
+      - description: Deshabilitar TLS 1.0 (servidor).
+  verification:
+    description: Enabled debe ser 0.
+    command: Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.0\Server'
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-020
+  cis_ref: ''
+  title: SSL 3.0 habilitado en el servidor
+  severity: medium
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 3.0\Server
+    name: Enabled
+    expect: '0'
+    missing: pass
+  risk: SSL 3.0 es vulnerable a POODLE.
+  remediation:
+    windows:
+      steps:
+      - description: Deshabilitar SSL 3.0.
+        command: Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 3.0\Server' -Name Enabled -Value 0 -Type DWord
+        requires_admin: true
+        requires_reboot: true
+    generic:
+      steps:
+      - description: Deshabilitar SSL 3.0.
+  verification:
+    description: Enabled debe ser 0.
+    command: Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\SSL 3.0\Server'
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-021
+  cis_ref: 18.10.93.2.1
+  title: Actualizaciones automáticas deshabilitadas por directiva
+  severity: medium
+  check:
+    type: registry_value
+    key: HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU
+    name: NoAutoUpdate
+    expect: '1'
+    missing: pass
+    op: ne
+  risk: Con las actualizaciones deshabilitadas los parches de seguridad no se instalan.
+  remediation:
+    windows:
+      steps:
+      - description: Quitar la directiva que deshabilita las actualizaciones.
+        command: Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name NoAutoUpdate
+        requires_admin: true
+    generic:
+      steps:
+      - description: Quitar la directiva que deshabilita las actualizaciones.
+  verification:
+    description: NoAutoUpdate no debe ser 1.
+    command: Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-022
+  cis_ref: 18.4.7
+  title: LSA sin protección (RunAsPPL)
+  severity: low
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Control\Lsa
+    name: RunAsPPL
+    expect: '1'
+    missing: fail
+  risk: Sin protección de LSA, herramientas de volcado de credenciales pueden leer la memoria de lsass.
+  remediation:
+    windows:
+      steps:
+      - description: Activar la protección de LSA.
+        command: Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' -Name RunAsPPL -Value 1 -Type DWord
+        requires_admin: true
+        requires_reboot: true
+        notes: 'Pruebe primero: drivers o plugins de LSA no firmados dejarán de cargarse.'
+    generic:
+      steps:
+      - description: Activar la protección de LSA.
+  verification:
+    description: RunAsPPL debe ser 1.
+    command: Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' | Select RunAsPPL
+  applies_to:
+    os_family: windows
+- id: SA-HARD-WIN-023
+  cis_ref: 2.3.8.1
+  title: El cliente SMB no exige firma
+  severity: low
+  check:
+    type: registry_value
+    key: HKLM\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters
+    name: RequireSecuritySignature
+    expect: '1'
+    missing: fail
+  risk: Sin firma en el cliente SMB, sus conexiones pueden manipularse o retransmitirse.
+  remediation:
+    windows:
+      steps:
+      - description: Exigir firma en el cliente SMB.
+        command: Set-SmbClientConfiguration -RequireSecuritySignature $true -Force
+        requires_admin: true
+    generic:
+      steps:
+      - description: Exigir firma en el cliente SMB.
+  verification:
+    description: RequireSecuritySignature debe ser True.
+    command: Get-SmbClientConfiguration | Select RequireSecuritySignature
+  applies_to:
+    os_family: windows

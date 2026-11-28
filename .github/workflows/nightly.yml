@@ -1,0 +1,47 @@
+name: nightly
+on:
+  schedule: [{ cron: "0 4 * * *" }]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: sudo apt-get update && sudo apt-get install -y strace
+      - name: 11 distribuciones en contenedores + interrupción + sin privilegios
+        run: make test-integration
+      - name: cero red en ejecución (strace)
+        run: make verify-nonet
+
+  qemu-32bit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include: [{ goarch: "386" }, { goarch: arm, goarm: "6" }, { goarch: arm, goarm: "7" }]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - env: { GOARCH: "${{ matrix.goarch }}", GOARM: "${{ matrix.goarm }}", CGO_ENABLED: "0" }
+        run: go test ./...
+
+  platforms:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2022, macos-14] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: go test ./...
+      - name: análisis real de humo
+        shell: bash
+        run: go run ./cmd/server-analytic scan --plain --skip malware --output-dir out || test $? -le 4
